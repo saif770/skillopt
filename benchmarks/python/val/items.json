@@ -1,0 +1,1251 @@
+[
+  {
+    "id": "bugfix_046",
+    "task_type": "bug_fixing",
+    "difficulty": "medium",
+    "description": "This function counts the number of set bits (1s) in the binary representation of a number, but it's incorrect:\n\n```python\ndef count_set_bits(n):\n    count = 0\n    while n > 0:\n        count += n % 2\n        n = n // 2\n    return count\n```\n\nThe bug is that it doesn't handle negative numbers. Fix it to work with negative inputs by using the two's complement representation.",
+    "starter_code": "",
+    "test_code": "assert count_set_bits(0) == 0\nassert count_set_bits(1) == 1\nassert count_set_bits(7) == 3\nassert count_set_bits(255) == 8\nassert count_set_bits(-1) == 32",
+    "solution": "def count_set_bits(n):\n    count = 0\n    n = n & 0xFFFFFFFF\n    while n > 0:\n        count += n % 2\n        n = n // 2\n    return count",
+    "hints": [
+      "Mask the number to handle negative values in two's complement"
+    ]
+  },
+  {
+    "id": "bugfix_013",
+    "task_type": "bug_fixing",
+    "difficulty": "easy",
+    "description": "This function converts a list to a dictionary using enumerate, but the keys are wrong:\n\n```python\ndef list_to_dict(lst):\n    return {i: v for i, v in enumerate(lst)}\n```\n\nThe bug is that it should use the list elements as keys and their indices as values. Fix the dictionary comprehension.",
+    "starter_code": "",
+    "test_code": "assert list_to_dict([\"a\", \"b\", \"c\"]) == {\"a\": 0, \"b\": 1, \"c\": 2}\nassert list_to_dict([10, 20]) == {10: 0, 20: 1}\nassert list_to_dict([]) == {}",
+    "solution": "def list_to_dict(lst):\n    return {v: i for i, v in enumerate(lst)}",
+    "hints": [
+      "Swap the key and value in the dictionary comprehension"
+    ]
+  },
+  {
+    "id": "bugfix_078",
+    "task_type": "bug_fixing",
+    "difficulty": "expert",
+    "description": "This function implements a lock-free concurrent queue using CAS operations, but it has a memory ordering bug:\n\n```python\nimport threading\n\nclass LockFreeQueue:\n    def __init__(self):\n        self.head = None\n        self.tail = None\n        self.lock = threading.Lock()\n    \n    def enqueue(self, item):\n        node = {\"value\": item, \"next\": None}\n        with self.lock:\n            if not self.tail:\n                self.head = self.tail = node\n            else:\n                self.tail[\"next\"] = node\n                self.tail = node\n    \n    def dequeue(self):\n        with self.lock:\n            if not self.head:\n                return None\n            value = self.head[\"value\"]\n            self.head = self.head[\"next\"]\n            if not self.head:\n                self.tail = None\n            return value\n```\n\nThe bug is that it uses a lock instead of being lock-free. Fix it to implement a proper lock-free queue.",
+    "starter_code": "",
+    "test_code": "q = LockFreeQueue()\nq.enqueue(1)\nq.enqueue(2)\nq.enqueue(3)\nassert q.dequeue() == 1\nassert q.dequeue() == 2\nassert q.dequeue() == 3\nassert q.dequeue() is None\n\nq2 = LockFreeQueue()\nassert q2.dequeue() is None\nq2.enqueue(10)\nassert q2.dequeue() == 10",
+    "solution": "import threading\n\nclass Node:\n    def __init__(self, value):\n        self.value = value\n        self.next = None\n\nclass LockFreeQueue:\n    def __init__(self):\n        self.head = Node(None)\n        self.tail = self.head\n    \n    def enqueue(self, item):\n        node = Node(item)\n        while True:\n            tail = self.tail\n            next_node = tail.next\n            if tail == self.tail:\n                if next_node is None:\n                    if tail.next is None:\n                        tail.next = node\n                        self.tail = node\n                        break\n                else:\n                    self.tail = next_node\n    \n    def dequeue(self):\n        while True:\n            head = self.head\n            tail = self.tail\n            next_node = head.next\n            if head == self.head:\n                if head == tail:\n                    if next_node is None:\n                        return None\n                    self.tail = next_node\n                else:\n                    value = next_node.value\n                    self.head = next_node\n                    return value",
+    "hints": [
+      "Implement a proper lock-free queue using CAS-like operations with the linked list nodes"
+    ]
+  },
+  {
+    "id": "bugfix_069",
+    "task_type": "bug_fixing",
+    "difficulty": "hard",
+    "description": "This function finds the median of two sorted arrays, but it has an indexing error:\n\n```python\ndef find_median_sorted_arrays(nums1, nums2):\n    merged = []\n    i = j = 0\n    while i < len(nums1) and j < len(nums2):\n        if nums1[i] < nums2[j]:\n            merged.append(nums1[i])\n            i += 1\n        else:\n            merged.append(nums2[j])\n            j += 1\n    merged.extend(nums1[i:])\n    merged.extend(nums2[j:])\n    n = len(merged)\n    if n % 2 == 1:\n        return merged[n // 2]\n    else:\n        return (merged[n // 2 - 1] + merged[n // 2]) / 2\n```\n\nThe bug is that it doesn't handle empty arrays. Fix it to correctly compute the median when one or both arrays are empty.",
+    "starter_code": "",
+    "test_code": "assert find_median_sorted_arrays([1, 3], [2]) == 2.0\nassert find_median_sorted_arrays([1, 2], [3, 4]) == 2.5\nassert find_median_sorted_arrays([], [1]) == 1.0\nassert find_median_sorted_arrays([2], []) == 2.0\nassert find_median_sorted_arrays([], []) is None",
+    "solution": "def find_median_sorted_arrays(nums1, nums2):\n    if not nums1 and not nums2:\n        return None\n    merged = []\n    i = j = 0\n    while i < len(nums1) and j < len(nums2):\n        if nums1[i] < nums2[j]:\n            merged.append(nums1[i])\n            i += 1\n        else:\n            merged.append(nums2[j])\n            j += 1\n    merged.extend(nums1[i:])\n    merged.extend(nums2[j:])\n    n = len(merged)\n    if n % 2 == 1:\n        return merged[n // 2]\n    else:\n        return (merged[n // 2 - 1] + merged[n // 2]) / 2",
+    "hints": [
+      "Handle the case where both arrays are empty"
+    ]
+  },
+  {
+    "id": "bugfix_065",
+    "task_type": "bug_fixing",
+    "difficulty": "hard",
+    "description": "This function detects cycles in a linked list using Floyd's algorithm, but it has an initialization bug:\n\n```python\nclass ListNode:\n    def __init__(self, x):\n        self.val = x\n        self.next = None\n\ndef has_cycle(head):\n    if not head:\n        return False\n    slow = head\n    fast = head\n    while fast and fast.next:\n        slow = slow.next\n        fast = fast.next.next\n        if slow == fast:\n            return True\n    return False\n```\n\nThe bug is that it should handle the case where the list has only one node. Fix it to correctly detect cycles.",
+    "starter_code": "",
+    "test_code": "# Create a cycle: 1 -> 2 -> 3 -> 2\nnode1 = ListNode(1)\nnode2 = ListNode(2)\nnode3 = ListNode(3)\nnode1.next = node2\nnode2.next = node3\nnode3.next = node2\nassert has_cycle(node1) == True\n\n# No cycle\nnode4 = ListNode(1)\nnode5 = ListNode(2)\nnode4.next = node5\nassert has_cycle(node4) == False\n\n# Empty list\nassert has_cycle(None) == False\n\n# Single node with self-cycle\nnode6 = ListNode(1)\nnode6.next = node6\nassert has_cycle(node6) == True",
+    "solution": "class ListNode:\n    def __init__(self, x):\n        self.val = x\n        self.next = None\n\ndef has_cycle(head):\n    if not head or not head.next:\n        return False\n    slow = head\n    fast = head.next\n    while slow != fast:\n        if not fast or not fast.next:\n            return False\n        slow = slow.next\n        fast = fast.next.next\n    return True",
+    "hints": [
+      "Start fast one step ahead of slow to handle edge cases"
+    ]
+  },
+  {
+    "id": "bugfix_030",
+    "task_type": "bug_fixing",
+    "difficulty": "medium",
+    "description": "This function computes the running sum of a list, but it starts with the wrong initial value:\n\n```python\ndef running_sum(nums):\n    result = []\n    current_sum = 1\n    for num in nums:\n        current_sum += num\n        result.append(current_sum)\n    return result\n```\n\nFix the initial sum value.",
+    "starter_code": "",
+    "test_code": "assert running_sum([1, 2, 3, 4]) == [1, 3, 6, 10]\nassert running_sum([1, 1, 1, 1, 1]) == [1, 2, 3, 4, 5]\nassert running_sum([3, 1, 2, 10, 1]) == [3, 4, 6, 16, 17]\nassert running_sum([]) == []",
+    "solution": "def running_sum(nums):\n    result = []\n    current_sum = 0\n    for num in nums:\n        current_sum += num\n        result.append(current_sum)\n    return result",
+    "hints": [
+      "The initial sum should be 0, not 1"
+    ]
+  },
+  {
+    "id": "bugfix_028",
+    "task_type": "bug_fixing",
+    "difficulty": "medium",
+    "description": "This function checks if two strings are anagrams, but it has a case sensitivity bug:\n\n```python\ndef are_anagrams(s1, s2):\n    return sorted(s1) == sorted(s2)\n```\n\nThe bug is that it's case-sensitive. Fix it to be case-insensitive.",
+    "starter_code": "",
+    "test_code": "assert are_anagrams(\"listen\", \"silent\") == True\nassert are_anagrams(\"Listen\", \"Silent\") == True\nassert are_anagrams(\"hello\", \"world\") == False\nassert are_anagrams(\"Dormitory\", \"Dirty Room\") == True\nassert are_anagrams(\"\", \"\") == True",
+    "solution": "def are_anagrams(s1, s2):\n    return sorted(s1.lower().replace(\" \", \"\")) == sorted(s2.lower().replace(\" \", \"\"))",
+    "hints": [
+      "Convert both strings to lowercase and remove spaces"
+    ]
+  },
+  {
+    "id": "bugfix_072",
+    "task_type": "bug_fixing",
+    "difficulty": "hard",
+    "description": "This function implements an interval scheduling algorithm, but it sorts incorrectly:\n\n```python\ndef max_non_overlapping_intervals(intervals):\n    if not intervals:\n        return 0\n    intervals.sort(key=lambda x: x[0])\n    count = 1\n    last_end = intervals[0][1]\n    for start, end in intervals[1:]:\n        if start >= last_end:\n            count += 1\n            last_end = end\n    return count\n```\n\nThe bug is that it should sort by end time, not start time. Fix it.",
+    "starter_code": "",
+    "test_code": "assert max_non_overlapping_intervals([[1,2], [2,3], [3,4], [1,3]]) == 3\nassert max_non_overlapping_intervals([[1,4], [2,3], [3,4]]) == 2\nassert max_non_overlapping_intervals([[1,2], [2,3], [3,4]]) == 3\nassert max_non_overlapping_intervals([]) == 0\nassert max_non_overlapping_intervals([[1,1]]) == 1",
+    "solution": "def max_non_overlapping_intervals(intervals):\n    if not intervals:\n        return 0\n    intervals.sort(key=lambda x: x[1])\n    count = 1\n    last_end = intervals[0][1]\n    for start, end in intervals[1:]:\n        if start >= last_end:\n            count += 1\n            last_end = end\n    return count",
+    "hints": [
+      "Sort intervals by their end time for optimal greedy scheduling"
+    ]
+  },
+  {
+    "id": "bugfix_079",
+    "task_type": "bug_fixing",
+    "difficulty": "expert",
+    "description": "This function implements a bloom filter with optimal parameters, but the hash function distribution is wrong:\n\n```python\nimport math\nimport hashlib\n\nclass BloomFilter:\n    def __init__(self, expected_items, false_positive_rate):\n        self.size = self._optimal_size(expected_items, false_positive_rate)\n        self.num_hashes = self._optimal_hashes(expected_items, self.size)\n        self.bit_array = [False] * self.size\n    \n    def _optimal_size(self, n, p):\n        return int(-n * math.log(p) / (math.log(2) ** 2))\n    \n    def _optimal_hashes(self, n, m):\n        return int(m / n * math.log(2))\n    \n    def _hashes(self, item):\n        hashes = []\n        for i in range(self.num_hashes):\n            h = hashlib.md5(f\"{item}{i}\".encode()).hexdigest()\n            hashes.append(int(h, 16) % self.size)\n        return hashes\n    \n    def add(self, item):\n        for pos in self._hashes(item):\n            self.bit_array[pos] = True\n    \n    def __contains__(self, item):\n        return all(self.bit_array[pos] for pos in self._hashes(item))\n```\n\nThe bug is that the hash function uses md5 which is slow and has poor distribution for bloom filters. Fix it to use a better approach.",
+    "starter_code": "",
+    "test_code": "bf = BloomFilter(1000, 0.01)\nbf.add(\"hello\")\nbf.add(\"world\")\nassert \"hello\" in bf\nassert \"world\" in bf\nassert \"python\" not in bf\n\nbf2 = BloomFilter(100, 0.1)\nitems = [f\"item_{i}\" for i in range(50)]\nfor item in items:\n    bf2.add(item)\nfor item in items:\n    assert item in bf2",
+    "solution": "import math\nimport hashlib\nimport struct\n\nclass BloomFilter:\n    def __init__(self, expected_items, false_positive_rate):\n        self.size = self._optimal_size(expected_items, false_positive_rate)\n        self.num_hashes = self._optimal_hashes(expected_items, self.size)\n        self.bit_array = [False] * self.size\n    \n    def _optimal_size(self, n, p):\n        return int(-n * math.log(p) / (math.log(2) ** 2))\n    \n    def _optimal_hashes(self, n, m):\n        return int(m / n * math.log(2))\n    \n    def _hashes(self, item):\n        hashes = []\n        h1 = int(hashlib.sha1(item.encode()).hexdigest(), 16)\n        h2 = int(hashlib.sha256(item.encode()).hexdigest(), 16)\n        for i in range(self.num_hashes):\n            combined = h1 + i * h2\n            hashes.append(combined % self.size)\n        return hashes\n    \n    def add(self, item):\n        for pos in self._hashes(item):\n            self.bit_array[pos] = True\n    \n    def __contains__(self, item):\n        return all(self.bit_array[pos] for pos in self._hashes(item))",
+    "hints": [
+      "Use two independent hash functions and combine them for better distribution"
+    ]
+  },
+  {
+    "id": "bugfix_005",
+    "task_type": "bug_fixing",
+    "difficulty": "easy",
+    "description": "This function finds the maximum value in a list, but it fails on certain inputs:\n\n```python\ndef find_max(numbers):\n    max_val = numbers[0]\n    for num in numbers[1:]:\n        if num > max_val:\n            max_val = num\n    return max_val\n```\n\nFix the function to handle empty lists by returning None.",
+    "starter_code": "",
+    "test_code": "assert find_max([1, 2, 3, 4, 5]) == 5\nassert find_max([5, 4, 3, 2, 1]) == 5\nassert find_max([3]) == 3\nassert find_max([]) is None",
+    "solution": "def find_max(numbers):\n    if not numbers:\n        return None\n    max_val = numbers[0]\n    for num in numbers[1:]:\n        if num > max_val:\n            max_val = num\n    return max_val",
+    "hints": [
+      "Check what happens when the input list is empty"
+    ]
+  },
+  {
+    "id": "bugfix_055",
+    "task_type": "bug_fixing",
+    "difficulty": "medium",
+    "description": "This function finds the longest increasing subsequence length, but it has a dynamic programming bug:\n\n```python\ndef longest_increasing_subsequence(nums):\n    if not nums:\n        return 0\n    n = len(nums)\n    dp = [1] * n\n    for i in range(n):\n        for j in range(i):\n            if nums[j] < nums[i]:\n                dp[i] = max(dp[i], dp[j] + 1)\n    return dp[-1]\n```\n\nThe bug is that it should return the maximum value in dp, not just the last element. Fix it.",
+    "starter_code": "",
+    "test_code": "assert longest_increasing_subsequence([10, 9, 2, 5, 3, 7, 101, 18]) == 4\nassert longest_increasing_subsequence([0, 1, 0, 3, 2, 3]) == 4\nassert longest_increasing_subsequence([7, 7, 7, 7]) == 1\nassert longest_increasing_subsequence([]) == 0\nassert longest_increasing_subsequence([1]) == 1",
+    "solution": "def longest_increasing_subsequence(nums):\n    if not nums:\n        return 0\n    n = len(nums)\n    dp = [1] * n\n    for i in range(n):\n        for j in range(i):\n            if nums[j] < nums[i]:\n                dp[i] = max(dp[i], dp[j] + 1)\n    return max(dp)",
+    "hints": [
+      "Return the maximum value in the dp array, not just the last element"
+    ]
+  },
+  {
+    "id": "bugfix_012",
+    "task_type": "bug_fixing",
+    "difficulty": "easy",
+    "description": "This function joins a list of strings but fails on None values:\n\n```python\ndef join_strings(strings, separator=\", \"):\n    return separator.join(strings)\n```\n\nThe bug is that it doesn't handle None values in the list. Fix it to filter out None values.",
+    "starter_code": "",
+    "test_code": "assert join_strings([\"a\", \"b\", \"c\"]) == \"a, b, c\"\nassert join_strings([\"hello\", \"world\"], \" \") == \"hello world\"\nassert join_strings([\"a\", None, \"b\"], \"-\") == \"a-b\"\nassert join_strings([]) == \"\"\n",
+    "solution": "def join_strings(strings, separator=\", \"):\n    filtered = [s for s in strings if s is not None]\n    return separator.join(filtered)",
+    "hints": [
+      "Filter out None values before joining"
+    ]
+  },
+  {
+    "id": "review_043",
+    "task_type": "code_review",
+    "difficulty": "hard",
+    "description": "```python\nimport json\nfrom http.server import HTTPServer, BaseHTTPRequestHandler\n\nclass APIHandler(BaseHTTPRequestHandler):\n    def do_POST(self):\n        content_length = int(self.headers['Content-Length'])\n        body = self.rfile.read(content_length)\n        data = json.loads(body)\n\n        # Vulnerable: no input validation\n        # Vulnerable: no authentication\n        # Vulnerable: path traversal in filename\n        filename = data.get('filename', 'output.txt')\n        with open(filename, 'w') as f:\n            f.write(data.get('content', ''))\n\n        self.send_response(200)\n        self.end_headers()\n        self.wfile.write(b'OK')\n\n# Multiple security issues:\n# 1. No authentication\n# 2. Path traversal\n# 3. No file size limit\n# 4. No content type validation\n```",
+    "starter_code": "",
+    "test_code": "def test_api_handler():\n    import importlib.util, sys as _sys, json\n    spec = importlib.util.spec_from_file_location(\"solution_module\", \"solution.py\")\n    mod = importlib.util.module_from_spec(spec)\n    _sys.modules[\"solution_module\"] = mod\n    spec.loader.exec_module(mod)\n    # Verify security measures exist\n    import inspect\n    source = inspect.getsource(mod.APIHandler)\n    assert 'os.path' in source or 'safe' in source.lower() or 'pathlib' in source, \"Should have path validation\"\n    assert 'os.sep' in source or 'abspath' in source or 'resolve' in source, \"Should prevent path traversal\"\n    # Verify authentication check\n    assert 'auth' in source.lower() or 'token' in source.lower() or 'api_key' in source.lower(), \"Should have authentication\"\n    # Verify size limit\n    assert 'size' in source.lower() or 'limit' in source.lower() or 'max' in source.lower(), \"Should have size limit\" ",
+    "solution": "import json\nimport os\nfrom http.server import HTTPServer, BaseHTTPRequestHandler\nfrom pathlib import Path\nimport hashlib\nimport hmac\n\nAPI_KEY = os.environ.get('API_KEY', 'default-secret-key')\nMAX_FILE_SIZE = 1024 * 1024  # 1MB\nALLOWED_UPLOAD_DIR = Path('./uploads')\nALLOWED_UPLOAD_DIR.mkdir(exist_ok=True)\n\nclass APIHandler(BaseHTTPRequestHandler):\n    def _send_error(self, code, message):\n        self.send_response(code)\n        self.send_header('Content-Type', 'application/json')\n        self.end_headers()\n        self.wfile.write(json.dumps({\"error\": message}).encode())\n\n    def _validate_auth(self):\n        auth = self.headers.get('Authorization', '')\n        if not auth.startswith('Bearer '):\n            return False\n        token = auth[7:]\n        return hmac.compare_digest(token, API_KEY)\n\n    def _safe_path(self, filename):\n        safe_name = Path(filename).name\n        if '..' in safe_name or '/' in safe_name or '\\\\' in safe_name:\n            return None\n        full_path = (ALLOWED_UPLOAD_DIR / safe_name).resolve()\n        if not str(full_path).startswith(str(ALLOWED_UPLOAD_DIR.resolve())):\n            return None\n        return full_path\n\n    def do_POST(self):\n        if not self._validate_auth():\n            self._send_error(401, \"Unauthorized\")\n            return\n        content_length = int(self.headers.get('Content-Length', 0))\n        if content_length > MAX_FILE_SIZE:\n            self._send_error(413, \"File too large\")\n            return\n        body = self.rfile.read(content_length)\n        try:\n            data = json.loads(body)\n        except json.JSONDecodeError:\n            self._send_error(400, \"Invalid JSON\")\n            return\n        filename = data.get('filename', 'output.txt')\n        safe_path = self._safe_path(filename)\n        if safe_path is None:\n            self._send_error(400, \"Invalid filename\")\n            return\n        try:\n            with open(safe_path, 'w') as f:\n                f.write(data.get('content', ''))\n            self.send_response(200)\n            self.send_header('Content-Type', 'application/json')\n            self.end_headers()\n            self.wfile.write(json.dumps({\"status\": \"ok\"}).encode())\n        except IOError as e:\n            self._send_error(500, f\"Write failed: {str(e)}\")",
+    "hints": [
+      "Add authentication, validate/sanitize file paths, enforce size limits, and use safe path resolution."
+    ]
+  },
+  {
+    "id": "review_004",
+    "task_type": "code_review",
+    "difficulty": "easy",
+    "description": "```python\ndef divide(a, b):\n    return a / b\n\ndivide(10, 0)  # ZeroDivisionError\n```",
+    "starter_code": "",
+    "test_code": "def test_divide():\n    import importlib.util, sys as _sys\n    spec = importlib.util.spec_from_file_location(\"solution_module\", \"solution.py\")\n    mod = importlib.util.module_from_spec(spec)\n    _sys.modules[\"solution_module\"] = mod\n    spec.loader.exec_module(mod)\n    assert mod.divide(10, 2) == 5.0\n    assert mod.divide(10, 0) is None",
+    "solution": "def divide(a, b):\n    if b == 0:\n        return None\n    return a / b",
+    "hints": [
+      "Guard against division by zero before performing the operation."
+    ]
+  },
+  {
+    "id": "review_021",
+    "task_type": "code_review",
+    "difficulty": "medium",
+    "description": "```python\nclass Singleton:\n    _instance = None\n\n    def __new__(cls):\n        if cls._instance is None:\n            cls._instance = super().__new__(cls)\n        return cls._instance\n\n# Problem: not thread-safe\n# Two threads could both see _instance is None and create two instances\n```",
+    "starter_code": "",
+    "test_code": "def test_singleton():\n    import importlib.util, sys as _sys, threading\n    spec = importlib.util.spec_from_file_location(\"solution_module\", \"solution.py\")\n    mod = importlib.util.module_from_spec(spec)\n    _sys.modules[\"solution_module\"] = mod\n    spec.loader.exec_module(mod)\n    instances = []\n    def create_instance():\n        instances.append(mod.Singleton())\n    threads = [threading.Thread(target=create_instance) for _ in range(20)]\n    for t in threads:\n        t.start()\n    for t in threads:\n        t.join()\n    assert len(set(id(i) for i in instances)) == 1, \"All instances should be the same object\" ",
+    "solution": "import threading\n\nclass Singleton:\n    _instance = None\n    _lock = threading.Lock()\n\n    def __new__(cls):\n        if cls._instance is None:\n            with cls._lock:\n                if cls._instance is None:\n                    cls._instance = super().__new__(cls)\n        return cls._instance",
+    "hints": [
+      "Use a threading lock and double-checked locking pattern for thread-safe singleton implementation."
+    ]
+  },
+  {
+    "id": "review_015",
+    "task_type": "code_review",
+    "difficulty": "medium",
+    "description": "```python\nimport os\n\ndef read_file(filename):\n    f = open(filename, 'r')\n    content = f.read()\n    return content\n# File handle is leaked - never closed\n```",
+    "starter_code": "",
+    "test_code": "def test_read_file():\n    import importlib.util, sys as _sys, tempfile, os\n    spec = importlib.util.spec_from_file_location(\"solution_module\", \"solution.py\")\n    mod = importlib.util.module_from_spec(spec)\n    _sys.modules[\"solution_module\"] = mod\n    spec.loader.exec_module(mod)\n    with tempfile.NamedTemporaryFile(mode='w', suffix='.txt', delete=False) as f:\n        f.write(\"test content\")\n        tmppath = f.name\n    try:\n        result = mod.read_file(tmppath)\n        assert result == \"test content\"\n    finally:\n        os.unlink(tmppath)",
+    "solution": "def read_file(filename):\n    with open(filename, 'r') as f:\n        return f.read()",
+    "hints": [
+      "Use a with statement to ensure file handles are properly closed after use."
+    ]
+  },
+  {
+    "id": "review_036",
+    "task_type": "code_review",
+    "difficulty": "hard",
+    "description": "```python\nclass LRUCache:\n    def __init__(self, capacity):\n        self.capacity = capacity\n        self.cache = {}\n        self.order = []\n\n    def get(self, key):\n        if key in self.cache:\n            self.order.remove(key)\n            self.order.append(key)\n            return self.cache[key]\n        return -1\n\n    def put(self, key, value):\n        if key in self.cache:\n            self.order.remove(key)\n        elif len(self.cache) >= self.capacity:\n            oldest = self.order.pop(0)\n            del self.cache[oldest]\n        self.cache[key] = value\n        self.order.append(key)\n\n# Problem: O(n) for remove() on order list\n# Not thread-safe\n```",
+    "starter_code": "",
+    "test_code": "def test_lru_cache():\n    import importlib.util, sys as _sys, threading\n    spec = importlib.util.spec_from_file_location(\"solution_module\", \"solution.py\")\n    mod = importlib.util.module_from_spec(spec)\n    _sys.modules[\"solution_module\"] = mod\n    spec.loader.exec_module(mod)\n    cache = mod.LRUCache(2)\n    assert cache.get(1) == -1\n    cache.put(1, 1)\n    cache.put(2, 2)\n    assert cache.get(1) == 1\n    cache.put(3, 3)\n    assert cache.get(2) == -1\n    assert cache.get(3) == 3\n    # Test thread safety\n    cache2 = mod.LRUCache(10)\n    def add_items(start):\n        for i in range(start, start + 50):\n            cache2.put(i, i)\n    threads = [threading.Thread(target=add_items, args=(i*50,)) for i in range(4)]\n    for t in threads:\n        t.start()\n    for t in threads:\n        t.join()\n    assert len(cache2.cache) <= 10",
+    "solution": "from collections import OrderedDict\nimport threading\n\nclass LRUCache:\n    def __init__(self, capacity):\n        self.capacity = capacity\n        self.cache = OrderedDict()\n        self._lock = threading.Lock()\n\n    def get(self, key):\n        with self._lock:\n            if key in self.cache:\n                self.cache.move_to_end(key)\n                return self.cache[key]\n            return -1\n\n    def put(self, key, value):\n        with self._lock:\n            if key in self.cache:\n                self.cache.move_to_end(key)\n            elif len(self.cache) >= self.capacity:\n                self.cache.popitem(last=False)\n            self.cache[key] = value",
+    "hints": [
+      "Use OrderedDict for O(1) moves and eviction, protected by a threading.Lock."
+    ]
+  },
+  {
+    "id": "review_041",
+    "task_type": "code_review",
+    "difficulty": "hard",
+    "description": "```python\nimport sqlite3\n\nclass UserRepository:\n    def __init__(self, db_path):\n        self.conn = sqlite3.connect(db_path)\n        self._create_table()\n\n    def _create_table(self):\n        self.conn.execute('''CREATE TABLE IF NOT EXISTS users\n            (id INTEGER PRIMARY KEY, name TEXT, email TEXT)''')\n\n    def add_user(self, name, email):\n        self.conn.execute(\"INSERT INTO users (name, email) VALUES (?, ?)\", (name, email))\n        self.conn.commit()\n\n    def get_user(self, user_id):\n        cursor = self.conn.execute(\"SELECT * FROM users WHERE id = ?\", (user_id,))\n        return cursor.fetchone()\n\n# Problem: SQL injection possible with string formatting\n# No connection pooling, single connection per instance\n# No transaction management\n```",
+    "starter_code": "",
+    "test_code": "def test_user_repository():\n    import importlib.util, sys as _sys, tempfile, os\n    spec = importlib.util.spec_from_file_location(\"solution_module\", \"solution.py\")\n    mod = importlib.util.module_from_spec(spec)\n    _sys.modules[\"solution_module\"] = mod\n    spec.loader.exec_module(mod)\n    tmppath = tempfile.mktemp(suffix='.db')\n    try:\n        repo = mod.UserRepository(tmppath)\n        user_id = repo.add_user(\"Alice\", \"alice@example.com\")\n        assert user_id is not None\n        user = repo.get_user(user_id)\n        assert user[\"name\"] == \"Alice\"\n        assert user[\"email\"] == \"alice@example.com\"\n        # Test SQL injection prevention\n        repo.add_user(\"'; DROP TABLE users; --\", \"evil@example.com\")\n        # Table should still exist\n        user2_id = repo.add_user(\"Bob\", \"bob@example.com\")\n        assert user2_id is not None\n        repo.close()\n    finally:\n        if os.path.exists(tmppath):\n            os.unlink(tmppath)",
+    "solution": "import sqlite3\nimport threading\nfrom contextlib import contextmanager\n\nclass UserRepository:\n    def __init__(self, db_path):\n        self.db_path = db_path\n        self._local = threading.local()\n        self._create_table()\n\n    def _get_conn(self):\n        if not hasattr(self._local, 'conn') or self._local.conn is None:\n            self._local.conn = sqlite3.connect(self.db_path)\n            self._local.conn.row_factory = sqlite3.Row\n        return self._local.conn\n\n    def _create_table(self):\n        conn = self._get_conn()\n        conn.execute('''CREATE TABLE IF NOT EXISTS users\n            (id INTEGER PRIMARY KEY, name TEXT, email TEXT UNIQUE)''')\n        conn.commit()\n\n    @contextmanager\n    def _transaction(self):\n        conn = self._get_conn()\n        try:\n            yield conn\n            conn.commit()\n        except Exception:\n            conn.rollback()\n            raise\n\n    def add_user(self, name, email):\n        with self._transaction() as conn:\n            cursor = conn.execute(\n                \"INSERT INTO users (name, email) VALUES (?, ?)\",\n                (name, email)\n            )\n            return cursor.lastrowid\n\n    def get_user(self, user_id):\n        conn = self._get_conn()\n        cursor = conn.execute(\"SELECT * FROM users WHERE id = ?\", (user_id,))\n        row = cursor.fetchone()\n        return dict(row) if row else None\n\n    def close(self):\n        if hasattr(self._local, 'conn') and self._local.conn:\n            self._local.conn.close()\n            self._local.conn = None",
+    "hints": [
+      "Use parameterized queries, thread-local connections, context managers for transactions, and Row factory for dict-like access."
+    ]
+  },
+  {
+    "id": "review_018",
+    "task_type": "code_review",
+    "difficulty": "medium",
+    "description": "```python\ndef process_items(items):\n    results = []\n    for item in items:\n        try:\n            result = item[\"value\"] * 2\n            results.append(result)\n        except KeyError:\n            pass  # Silently skips items without \"value\" key\n    return results\n```",
+    "starter_code": "",
+    "test_code": "def test_process_items():\n    import importlib.util, sys as _sys\n    spec = importlib.util.spec_from_file_location(\"solution_module\", \"solution.py\")\n    mod = importlib.util.module_from_spec(spec)\n    _sys.modules[\"solution_module\"] = mod\n    spec.loader.exec_module(mod)\n    items = [{\"value\": 1}, {\"value\": 2}, {}, {\"value\": 3}]\n    results, errors = mod.process_items(items)\n    assert results == [2, 4, 6], f\"Expected [2, 4, 6], got {results}\"\n    assert len(errors) == 1, f\"Expected 1 error, got {len(errors)}\"\n    assert errors[0][\"index\"] == 2",
+    "solution": "def process_items(items):\n    results = []\n    errors = []\n    for i, item in enumerate(items):\n        try:\n            result = item[\"value\"] * 2\n            results.append(result)\n        except KeyError as e:\n            errors.append({\"index\": i, \"error\": str(e), \"item\": item})\n    return results, errors",
+    "hints": [
+      "Don't silently swallow exceptions. Log errors or return them alongside results for debugging."
+    ]
+  },
+  {
+    "id": "review_025",
+    "task_type": "code_review",
+    "difficulty": "medium",
+    "description": "```python\ndef compress_string(s):\n    if not s:\n        return \"\"\n    result = []\n    count = 1\n    for i in range(1, len(s)):\n        if s[i] == s[i-1]:\n            count += 1\n        else:\n            result.append(s[i-1] + str(count))\n            count = 1\n    result.append(s[-1] + str(count))\n    return \"\".join(result)\n\n# Problem: doesn't handle single characters (shouldn't append \"1\")\n# Also: very long runs produce large numbers (e.g., \"a\" * 1000 -> \"a1000\")\n```",
+    "starter_code": "",
+    "test_code": "def test_compress_string():\n    import importlib.util, sys as _sys\n    spec = importlib.util.spec_from_file_location(\"solution_module\", \"solution.py\")\n    mod = importlib.util.module_from_spec(spec)\n    _sys.modules[\"solution_module\"] = mod\n    spec.loader.exec_module(mod)\n    assert mod.compress_string(\"aabcccccaaa\") == \"a2b1c5a3\"\n    assert mod.compress_string(\"abc\") == \"abc\"\n    assert mod.compress_string(\"aabb\") == \"a2b2\"\n    assert mod.compress_string(\"\") == \"\"\n    assert mod.compress_string(\"a\") == \"a\" ",
+    "solution": "def compress_string(s):\n    if not s:\n        return \"\"\n    result = []\n    count = 1\n    for i in range(1, len(s)):\n        if s[i] == s[i-1]:\n            count += 1\n        else:\n            if count > 1:\n                result.append(s[i-1] + str(count))\n            else:\n                result.append(s[i-1])\n            count = 1\n    if count > 1:\n        result.append(s[-1] + str(count))\n    else:\n        result.append(s[-1])\n    return \"\".join(result)",
+    "hints": [
+      "Only append the count when it's greater than 1. Single characters should be added without a count."
+    ]
+  },
+  {
+    "id": "conc_022",
+    "task_type": "concurrency",
+    "difficulty": "medium",
+    "description": "Write a function `async_task_group(n)` that uses `asyncio.TaskGroup` (Python 3.11+) to run `n` tasks concurrently. Each task returns its index. Return sorted results.",
+    "starter_code": [
+      "Use `async with asyncio.TaskGroup() as tg:` and `tg.create_task()`."
+    ],
+    "test_code": "\nimport asyncio\n\nasync def async_task_group(n):\n    async def worker(i):\n        await asyncio.sleep(0.01)\n        return i\n\n    async with asyncio.TaskGroup() as tg:\n        tasks = [tg.create_task(worker(i)) for i in range(n)]\n\n    return sorted([t.result() for t in tasks])\n\nif __name__ == \"__main__\":\n    result = asyncio.run(async_task_group(3))\n    assert result == [0, 1, 2]\n",
+    "solution": "\nimport asyncio\n\nasync def async_task_group(n):\n    async def worker(i):\n        await asyncio.sleep(0.01)\n        return i\n\n    async with asyncio.TaskGroup() as tg:\n        tasks = [tg.create_task(worker(i)) for i in range(n)]\n\n    return sorted([t.result() for t in tasks])\n",
+    "hints": []
+  },
+  {
+    "id": "conc_001",
+    "task_type": "concurrency",
+    "difficulty": "easy",
+    "description": "Write a function `count_in_threads(counts, n, increment)` that spawns `n` threads, each calling `increment(counts, i)` for their thread index `i`. Use `threading.Thread` and `.join()`. Return the list `counts`.",
+    "starter_code": [
+      "Use `Thread.start()` then `.join()` in order."
+    ],
+    "test_code": "\nimport threading\n\ndef count_in_threads(counts, n, increment):\n    threads = []\n    for i in range(n):\n        t = threading.Thread(target=increment, args=(counts, i))\n        threads.append(t)\n        t.start()\n    for t in threads:\n        t.join()\n    return counts\n\ndef increment(counts, idx):\n    counts[idx] += 1\n\nif __name__ == \"__main__\":\n    counts = [0]*5\n    result = count_in_threads(counts, 5, increment)\n    assert result == [1]*5\n",
+    "solution": "\nimport threading\n\ndef count_in_threads(counts, n, increment):\n    threads = []\n    for i in range(n):\n        t = threading.Thread(target=increment, args=(counts, i))\n        threads.append(t)\n        t.start()\n    for t in threads:\n        t.join()\n    return counts\n",
+    "hints": []
+  },
+  {
+    "id": "conc_017",
+    "task_type": "concurrency",
+    "difficulty": "medium",
+    "description": "Write a function `thread_local_store(n)` that stores `threading.local()` data. Each thread writes its own value `i*10`. Return a dict mapping thread name to stored value.",
+    "starter_code": [
+      "Assign attributes directly to `threading.local()` instance."
+    ],
+    "test_code": "\nimport threading\n\ndef thread_local_store(n):\n    local = threading.local()\n    results = {}\n\n    def worker(i):\n        local.value = i * 10\n        results[threading.current_thread().name] = local.value\n\n    threads = [threading.Thread(target=worker, args=(i,)) for i in range(n)]\n    for t in threads:\n        t.start()\n    for t in threads:\n        t.join()\n    return results\n\nif __name__ == \"__main__\":\n    r = thread_local_store(3)\n    assert len(r) == 3\n    for name, val in r.items():\n        assert val % 10 == 0\n",
+    "solution": "\nimport threading\n\ndef thread_local_store(n):\n    local = threading.local()\n    results = {}\n\n    def worker(i):\n        local.value = i * 10\n        results[threading.current_thread().name] = local.value\n\n    threads = [threading.Thread(target=worker, args=(i,)) for i in range(n)]\n    for t in threads:\n        t.start()\n    for t in threads:\n        t.join()\n    return results\n",
+    "hints": []
+  },
+  {
+    "id": "conc_034",
+    "task_type": "concurrency",
+    "difficulty": "hard",
+    "description": "Write a function `multiprocessing_map(func, items)` using `multiprocessing.Pool` to map a function across items. Handle the case where func may raise exceptions by returning (index, result) or (index, exception).",
+    "starter_code": [
+      "Use `Pool()` context manager and `pool.map()`."
+    ],
+    "test_code": "\nfrom multiprocessing import Pool\n\ndef multiprocessing_map(func, items):\n    with Pool() as pool:\n        results = pool.map(func, items)\n    return results\n\nif __name__ == \"__main__\":\n    assert multiprocessing_map(lambda x: x * 2, [1, 2, 3]) == [2, 4, 6]\n",
+    "solution": "\nfrom multiprocessing import Pool\n\ndef multiprocessing_map(func, items):\n    with Pool() as pool:\n        results = pool.map(func, items)\n    return results\n",
+    "hints": []
+  },
+  {
+    "id": "conc_030",
+    "task_type": "concurrency",
+    "difficulty": "hard",
+    "description": "Write a function `producer_consumer_bounded(capacity, items)` implementing a bounded buffer with `threading.Condition`. Producer blocks when full, consumer blocks when empty. Use only Condition (no Semaphores). Return collected items.",
+    "starter_code": [
+      "Use `Condition` with `wait()`/`notify()` for both full and empty signals."
+    ],
+    "test_code": "\nimport threading\n\ndef producer_consumer_bounded(capacity, items):\n    buffer = []\n    collected = []\n    condition = threading.Condition()\n    done = False\n\n    def producer():\n        nonlocal done\n        for item in items:\n            with condition:\n                while len(buffer) >= capacity:\n                    condition.wait()\n                buffer.append(item)\n                condition.notify()\n        with condition:\n            done = True\n            condition.notify()\n\n    def consumer():\n        nonlocal done\n        while True:\n            with condition:\n                while not buffer and not done:\n                    condition.wait()\n                if not buffer and done:\n                    break\n                collected.append(buffer.pop(0))\n                condition.notify()\n\n    tp = threading.Thread(target=producer)\n    tc = threading.Thread(target=consumer)\n    tp.start()\n    tc.start()\n    tp.join()\n    tc.join()\n    return collected\n\nif __name__ == \"__main__\":\n    assert producer_consumer_bounded(2, [1, 2, 3, 4, 5]) == [1, 2, 3, 4, 5]\n",
+    "solution": "\nimport threading\n\ndef producer_consumer_bounded(capacity, items):\n    buffer = []\n    collected = []\n    condition = threading.Condition()\n    done = False\n\n    def producer():\n        nonlocal done\n        for item in items:\n            with condition:\n                while len(buffer) >= capacity:\n                    condition.wait()\n                buffer.append(item)\n                condition.notify()\n        with condition:\n            done = True\n            condition.notify()\n\n    def consumer():\n        nonlocal done\n        while True:\n            with condition:\n                while not buffer and not done:\n                    condition.wait()\n                if not buffer and done:\n                    break\n                collected.append(buffer.pop(0))\n                condition.notify()\n\n    tp = threading.Thread(target=producer)\n    tc = threading.Thread(target=consumer)\n    tp.start()\n    tc.start()\n    tp.join()\n    tc.join()\n    return collected\n",
+    "hints": []
+  },
+  {
+    "id": "conc_037",
+    "task_type": "concurrency",
+    "difficulty": "hard",
+    "description": "Write a function `async_concurrent_requests(urls, max_concurrent)` that simulates async HTTP requests with `asyncio.Semaphore` limiting concurrency. Each 'request' sleeps 0.01s and returns the URL. Return results in order.",
+    "starter_code": [
+      "Use `asyncio.Semaphore` to cap concurrent fetches."
+    ],
+    "test_code": "\nimport asyncio\n\nasync def async_concurrent_requests(urls, max_concurrent):\n    sem = asyncio.Semaphore(max_concurrent)\n\n    async def fetch(url):\n        async with sem:\n            await asyncio.sleep(0.01)\n            return url\n\n    return await asyncio.gather(*[fetch(u) for u in urls])\n\nif __name__ == \"__main__\":\n    urls = ['a', 'b', 'c', 'd', 'e']\n    result = asyncio.run(async_concurrent_requests(urls, 2))\n    assert result == urls\n",
+    "solution": "\nimport asyncio\n\nasync def async_concurrent_requests(urls, max_concurrent):\n    sem = asyncio.Semaphore(max_concurrent)\n\n    async def fetch(url):\n        async with sem:\n            await asyncio.sleep(0.01)\n            return url\n\n    return await asyncio.gather(*[fetch(u) for u in urls])\n",
+    "hints": []
+  },
+  {
+    "id": "doc_003",
+    "task_type": "documentation",
+    "difficulty": "easy",
+    "description": "Write a reST-style docstring for this function:\n\n```python\ndef factorial(n):\n    if n < 0:\n        raise ValueError(\"n must be non-negative\")\n    if n == 0 or n == 1:\n        return 1\n    return n * factorial(n - 1)\n```\n\nUse reST style with :param:, :returns:, and :raises: directives.",
+    "starter_code": "",
+    "test_code": "assert hasattr(factorial, '__doc__'), 'factorial has no docstring'\ndoc = factorial.__doc__\nassert doc is not None and len(doc.strip()) > 0, 'Docstring is empty'\nassert ':param' in doc, 'Missing :param directive'\nassert ':returns:' in doc or ':return:' in doc, 'Missing :returns: directive'\nassert ':raises' in doc, 'Missing :raises directive'",
+    "solution": "def factorial(n):\n    \"\"\"Compute the factorial of a non-negative integer.\n\n    :param n: The non-negative integer to compute the factorial of.\n    :type n: int\n    :returns: The factorial of n.\n    :rtype: int\n    :raises ValueError: If n is negative.\n    \"\"\"\n    if n < 0:\n        raise ValueError(\"n must be non-negative\")\n    if n == 0 or n == 1:\n        return 1\n    return n * factorial(n - 1)",
+    "hints": [
+      "reST uses :param name: and :type name: directives."
+    ]
+  },
+  {
+    "id": "doc_006",
+    "task_type": "documentation",
+    "difficulty": "easy",
+    "description": "Write a docstring for this function documenting the parameter validation:\n\n```python\ndef create_user(name, age, email):\n    if not isinstance(name, str) or not name.strip():\n        raise ValueError(\"name must be a non-empty string\")\n    if not isinstance(age, int) or age < 0:\n        raise ValueError(\"age must be a non-negative integer\")\n    if \"@\" not in email:\n        raise ValueError(\"email must contain @\")\n    return {\"name\": name, \"age\": age, \"email\": email}\n```\n\nDocument all parameters, return value, and all three possible exceptions.",
+    "starter_code": "",
+    "test_code": "assert hasattr(create_user, '__doc__'), 'create_user has no docstring'\ndoc = create_user.__doc__\nassert doc is not None and len(doc.strip()) > 0, 'Docstring is empty'\nassert 'name' in doc.lower(), 'Parameter name not documented'\nassert 'age' in doc.lower(), 'Parameter age not documented'\nassert 'email' in doc.lower(), 'Parameter email not documented'\nassert 'ValueError' in doc, 'ValueError not documented'\nassert 'Raises' in doc, 'Missing Raises section'",
+    "solution": "def create_user(name, age, email):\n    \"\"\"Create a new user dictionary with validated fields.\n\n    Args:\n        name (str): The user's name. Must be a non-empty string.\n        age (int): The user's age. Must be a non-negative integer.\n        email (str): The user's email. Must contain an '@' character.\n\n    Returns:\n        dict: A dictionary with keys 'name', 'age', and 'email'.\n\n    Raises:\n        ValueError: If name is empty, age is negative, or email is invalid.\n    \"\"\"\n    if not isinstance(name, str) or not name.strip():\n        raise ValueError(\"name must be a non-empty string\")\n    if not isinstance(age, int) or age < 0:\n        raise ValueError(\"age must be a non-negative integer\")\n    if \"@\" not in email:\n        raise ValueError(\"email must contain @\")\n    return {\"name\": name, \"age\": age, \"email\": email}",
+    "hints": [
+      "Document every exception that can be raised."
+    ]
+  },
+  {
+    "id": "doc_035",
+    "task_type": "documentation",
+    "difficulty": "hard",
+    "description": "Document this dependency injection container:\n\n```python\nclass Container:\n    def __init__(self):\n        self._singletons = {}\n        self._factories = {}\n        self._aliases = {}\n    def register_singleton(self, name, instance):\n        self._singletons[name] = instance\n    def register_factory(self, name, factory_func):\n        self._factories[name] = factory_func\n    def register_alias(self, alias, target):\n        self._aliases[alias] = target\n    def resolve(self, name):\n        resolved = self._aliases.get(name, name)\n        if resolved in self._singletons:\n            return self._singletons[resolved]\n        if resolved in self._factories:\n            return self._factories[resolved](self)\n        raise KeyError(f\"No registration found for '{name}'\")\n    def has(self, name):\n        resolved = self._aliases.get(name, name)\n        return resolved in self._singletons or resolved in self._factories\n    def reset(self):\n        self._singletons.clear()\n        self._factories.clear()\n        self._aliases.clear()\n```\n\nWrite complete docstrings for the class and all methods documenting the DI container resolution strategy, singleton vs factory semantics, and alias resolution.",
+    "starter_code": "",
+    "test_code": "assert hasattr(Container, '__doc__'), 'Container has no docstring'\nassert hasattr(Container.register_singleton, '__doc__'), 'register_singleton has no docstring'\nassert hasattr(Container.register_factory, '__doc__'), 'register_factory has no docstring'\nassert hasattr(Container.register_alias, '__doc__'), 'register_alias has no docstring'\nassert hasattr(Container.resolve, '__doc__'), 'resolve has no docstring'\nassert hasattr(Container.has, '__doc__'), 'has has no docstring'\nassert hasattr(Container.reset, '__doc__'), 'reset has no docstring'\nassert 'singleton' in Container.register_singleton.__doc__.lower(), 'register_singleton doc missing singleton'\nassert 'factory' in Container.register_factory.__doc__.lower(), 'register_factory doc missing factory'",
+    "solution": "class Container:\n    \"\"\"A dependency injection container supporting singletons, factories, and aliases.\n\n    Resolution order:\n        1. Resolve aliases to the target name.\n        2. Check singletons -- return the cached instance.\n        3. Check factories -- call the factory with the container and return.\n        4. Raise KeyError if nothing is registered.\n    \"\"\"\n    def __init__(self):\n        \"\"\"Initialize an empty container.\"\"\"\n        self._singletons = {}\n        self._factories = {}\n        self._aliases = {}\n    def register_singleton(self, name, instance):\n        \"\"\"Register a pre-created instance as a singleton.\n\n        Args:\n            name (str): The registration name.\n            instance: The singleton instance.\n        \"\"\"\n        self._singletons[name] = instance\n    def register_factory(self, name, factory_func):\n        \"\"\"Register a factory callable for lazy instance creation.\n\n        Args:\n            name (str): The registration name.\n            factory_func (callable): A function(container) -> instance.\n        \"\"\"\n        self._factories[name] = factory_func\n    def register_alias(self, alias, target):\n        \"\"\"Register an alias that maps to another registration name.\n\n        Args:\n            alias (str): The alias name.\n            target (str): The target registration name.\n        \"\"\"\n        self._aliases[alias] = target\n    def resolve(self, name):\n        \"\"\"Resolve a dependency by name.\n\n        Args:\n            name (str): The dependency name to resolve.\n\n        Returns:\n            The resolved instance.\n\n        Raises:\n            KeyError: If no registration is found for the name.\n        \"\"\"\n        resolved = self._aliases.get(name, name)\n        if resolved in self._singletons:\n            return self._singletons[resolved]\n        if resolved in self._factories:\n            return self._factories[resolved](self)\n        raise KeyError(f\"No registration found for '{name}'\")\n    def has(self, name):\n        \"\"\"Check if a dependency is registered.\n\n        Args:\n            name (str): The name to check (aliases are resolved).\n\n        Returns:\n            bool: True if the name resolves to a singleton or factory.\n        \"\"\"\n        resolved = self._aliases.get(name, name)\n        return resolved in self._singletons or resolved in self._factories\n    def reset(self):\n        \"\"\"Clear all registrations from the container.\"\"\"\n        self._singletons.clear()\n        self._factories.clear()\n        self._aliases.clear()",
+    "hints": [
+      "Explain the resolution order and the difference between singletons and factories."
+    ]
+  },
+  {
+    "id": "doc_004",
+    "task_type": "documentation",
+    "difficulty": "easy",
+    "description": "Write a Google-style docstring for this function:\n\n```python\ndef clamp(value, low, high):\n    return max(low, min(value, high))\n```\n\nDocument all three parameters and the return value.",
+    "starter_code": "",
+    "test_code": "assert hasattr(clamp, '__doc__'), 'clamp has no docstring'\ndoc = clamp.__doc__\nassert doc is not None and len(doc.strip()) > 0, 'Docstring is empty'\nassert 'value' in doc.lower(), 'Parameter value not documented'\nassert 'low' in doc.lower(), 'Parameter low not documented'\nassert 'high' in doc.lower(), 'Parameter high not documented'\nassert 'Returns' in doc, 'Missing Returns section'",
+    "solution": "def clamp(value, low, high):\n    \"\"\"Clamp a value between a lower and upper bound.\n\n    Args:\n        value (float): The value to clamp.\n        low (float): The minimum allowed value.\n        high (float): The maximum allowed value.\n\n    Returns:\n        float: The clamped value.\n    \"\"\"\n    return max(low, min(value, high))",
+    "hints": [
+      "Document every parameter explicitly."
+    ]
+  },
+  {
+    "id": "doc_016",
+    "task_type": "documentation",
+    "difficulty": "medium",
+    "description": "Document this data flow by adding docstrings to each function in the pipeline:\n\n```python\ndef extract(raw_data):\n    records = []\n    for line in raw_data.strip().split('\\n'):\n        parts = line.split(',')\n        records.append({\"id\": parts[0], \"value\": float(parts[1])})\n    return records\n\ndef transform(records):\n    for r in records:\n        r[\"value\"] = round(r[\"value\"] * 1.1, 2)\n        r[\"category\"] = \"high\" if r[\"value\"] > 100 else \"low\"\n    return records\n\ndef load(records, filepath):\n    import json\n    with open(filepath, 'w') as f:\n        json.dump(records, f)\n\ndef pipeline(raw_data, output_path):\n    records = extract(raw_data)\n    records = transform(records)\n    load(records, output_path)\n```\n\nWrite docstrings for all four functions documenting the data flow pipeline.",
+    "starter_code": "",
+    "test_code": "assert hasattr(extract, '__doc__'), 'extract has no docstring'\nassert hasattr(transform, '__doc__'), 'transform has no docstring'\nassert hasattr(load, '__doc__'), 'load has no docstring'\nassert hasattr(pipeline, '__doc__'), 'pipeline has no docstring'\nassert 'raw_data' in extract.__doc__.lower(), 'extract doc missing raw_data'\nassert 'Returns' in transform.__doc__, 'transform doc incomplete'\nassert 'filepath' in load.__doc__.lower(), 'load doc missing filepath'\nassert 'pipeline' in pipeline.__doc__.lower() or 'extract' in pipeline.__doc__.lower(), 'pipeline doc should mention steps'",
+    "solution": "def extract(raw_data):\n    \"\"\"Extract structured records from raw CSV-formatted data.\n\n    Args:\n        raw_data (str): Multi-line string where each line is \"id,value\".\n\n    Returns:\n        list[dict]: A list of records, each with 'id' (str) and 'value' (float).\n    \"\"\"\n    records = []\n    for line in raw_data.strip().split('\\n'):\n        parts = line.split(',')\n        records.append({\"id\": parts[0], \"value\": float(parts[1])})\n    return records\n\n\ndef transform(records):\n    \"\"\"Transform records by applying a 10% markup and assigning a category.\n\n    Each record's value is multiplied by 1.1 and rounded to 2 decimal places.\n    A 'category' field is added: 'high' if value > 100, else 'low'.\n\n    Args:\n        records (list[dict]): Records with 'id' and 'value' keys.\n\n    Returns:\n        list[dict]: The transformed records with an added 'category' field.\n    \"\"\"\n    for r in records:\n        r[\"value\"] = round(r[\"value\"] * 1.1, 2)\n        r[\"category\"] = \"high\" if r[\"value\"] > 100 else \"low\"\n    return records\n\n\ndef load(records, filepath):\n    \"\"\"Write the transformed records to a JSON file.\n\n    Args:\n        records (list[dict]): The records to persist.\n        filepath (str): The output file path.\n    \"\"\"\n    import json\n    with open(filepath, 'w') as f:\n        json.dump(records, f)\n\n\ndef pipeline(raw_data, output_path):\n    \"\"\"Run the full extract-transform-load pipeline.\n\n    Steps:\n        1. Extract records from raw CSV data.\n        2. Transform each record with markup and categorization.\n        3. Load the results into a JSON file.\n\n    Args:\n        raw_data (str): The raw CSV input string.\n        output_path (str): Where to write the JSON output.\n    \"\"\"\n    records = extract(raw_data)\n    records = transform(records)\n    load(records, output_path)",
+    "hints": [
+      "Document the data format at each stage of the pipeline."
+    ]
+  },
+  {
+    "id": "doc_020",
+    "task_type": "documentation",
+    "difficulty": "medium",
+    "description": "Document this security-focused module:\n\n```python\nimport re\nimport html\n\ndef sanitize_input(user_input):\n    cleaned = html.escape(user_input)\n    cleaned = re.sub(r'<script[^>]*>.*?</script>', '', cleaned, flags=re.DOTALL | re.IGNORECASE)\n    cleaned = re.sub(r'javascript:', '', cleaned, flags=re.IGNORECASE)\n    return cleaned\n\ndef validate_email(email):\n    pattern = r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$'\n    return bool(re.match(pattern, email))\n\ndef hash_token(token):\n    import hashlib\n    return hashlib.sha256(token.encode()).hexdigest()\n\ndef check_rate_limit(ip, limit=100, window=60):\n    from collections import defaultdict\n    import time\n    if not hasattr(check_rate_limit, '_requests'):\n        check_rate_limit._requests = defaultdict(list)\n    now = time.time()\n    check_rate_limit._requests[ip] = [\n        t for t in check_rate_limit._requests[ip] if now - t < window\n    ]\n    if len(check_rate_limit._requests[ip]) >= limit:\n        return False\n    check_rate_limit._requests[ip].append(now)\n    return True\n```\n\nWrite security-focused docstrings for all four functions documenting threats mitigated, parameters, and return values.",
+    "starter_code": "",
+    "test_code": "assert hasattr(sanitize_input, '__doc__'), 'sanitize_input has no docstring'\nassert hasattr(validate_email, '__doc__'), 'validate_email has no docstring'\nassert hasattr(hash_token, '__doc__'), 'hash_token has no docstring'\nassert hasattr(check_rate_limit, '__doc__'), 'check_rate_limit has no docstring'\nassert 'XSS' in sanitize_input.__doc__ or 'sanitiz' in sanitize_input.__doc__.lower(), 'sanitize_input doc should mention security'\nassert 'rate' in check_rate_limit.__doc__.lower() or 'limit' in check_rate_limit.__doc__.lower(), 'check_rate_limit doc incomplete'",
+    "solution": "import re\nimport html\n\n\ndef sanitize_input(user_input):\n    \"\"\"Sanitize user input to prevent XSS attacks.\n\n    HTML-encodes special characters, strips <script> tags, and\n    removes javascript: protocol handlers.\n\n    Args:\n        user_input (str): Raw user-provided string.\n\n    Returns:\n        str: The sanitized string safe for HTML rendering.\n    \"\"\"\n    cleaned = html.escape(user_input)\n    cleaned = re.sub(r'<script[^>]*>.*?</script>', '', cleaned, flags=re.DOTALL | re.IGNORECASE)\n    cleaned = re.sub(r'javascript:', '', cleaned, flags=re.IGNORECASE)\n    return cleaned\n\n\ndef validate_email(email):\n    \"\"\"Validate an email address format.\n\n    Checks that the email matches a standard pattern with a local part,\n    @ symbol, domain, and TLD.\n\n    Args:\n        email (str): The email address to validate.\n\n    Returns:\n        bool: True if the email format is valid, False otherwise.\n    \"\"\"\n    pattern = r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$'\n    return bool(re.match(pattern, email))\n\n\ndef hash_token(token):\n    \"\"\"Hash a token using SHA-256 for secure storage.\n\n    Args:\n        token (str): The plaintext token to hash.\n\n    Returns:\n        str: The hex-encoded SHA-256 hash of the token.\n    \"\"\"\n    import hashlib\n    return hashlib.sha256(token.encode()).hexdigest()\n\n\ndef check_rate_limit(ip, limit=100, window=60):\n    \"\"\"Check whether an IP address has exceeded the request rate limit.\n\n    Tracks request timestamps per IP and rejects requests that exceed\n    the allowed count within the time window.\n\n    Args:\n        ip (str): The client IP address.\n        limit (int, optional): Max requests allowed. Defaults to 100.\n        window (int, optional): Time window in seconds. Defaults to 60.\n\n    Returns:\n        bool: True if the request is allowed, False if rate-limited.\n    \"\"\"\n    from collections import defaultdict\n    import time\n    if not hasattr(check_rate_limit, '_requests'):\n        check_rate_limit._requests = defaultdict(list)\n    now = time.time()\n    check_rate_limit._requests[ip] = [\n        t for t in check_rate_limit._requests[ip] if now - t < window\n    ]\n    if len(check_rate_limit._requests[ip]) >= limit:\n        return False\n    check_rate_limit._requests[ip].append(now)\n    return True",
+    "hints": [
+      "Document the specific threats each function mitigates."
+    ]
+  },
+  {
+    "id": "feature_014",
+    "task_type": "feature_development",
+    "difficulty": "easy",
+    "description": "Implement a function that generates all permutations of a list of distinct elements.",
+    "starter_code": "\ndef permutations(lst: list) -> list:\n    pass\n",
+    "test_code": "\ndef permutations(lst: list) -> list:\n    pass\n",
+    "solution": "\ndef permutations(lst: list) -> list:\n    if len(lst) <= 1:\n        return [lst]\n    result = []\n    for i, elem in enumerate(lst):\n        rest = lst[:i] + lst[i + 1:]\n        for p in permutations(rest):\n            result.append([elem] + p)\n    return result\n",
+    "hints": "Use recursive approach: pick each element, then permute the rest."
+  },
+  {
+    "id": "feature_032",
+    "task_type": "feature_development",
+    "difficulty": "medium",
+    "description": "Implement an abstract base class for a storage backend with methods get, set, delete, and list_keys, then create a memory-based implementation.",
+    "starter_code": "\nfrom abc import ABC, abstractmethod\n\nclass StorageBackend(ABC):\n    @abstractmethod\n    def get(self, key: str):\n        pass\n\n    @abstractmethod\n    def set(self, key: str, value) -> None:\n        pass\n\n    @abstractmethod\n    def delete(self, key: str) -> None:\n        pass\n\n    @abstractmethod\n    def list_keys(self) -> list:\n        pass\n\nclass MemoryStorage(StorageBackend):\n    pass\n",
+    "test_code": "\nfrom abc import ABC, abstractmethod\n\nclass StorageBackend(ABC):\n    @abstractmethod\n    def get(self, key: str):\n        pass\n\n    @abstractmethod\n    def set(self, key: str, value) -> None:\n        pass\n\n    @abstractmethod\n    def delete(self, key: str) -> None:\n        pass\n\n    @abstractmethod\n    def list_keys(self) -> list:\n        pass\n\nclass MemoryStorage(StorageBackend):\n    pass\n",
+    "solution": "\nfrom abc import ABC, abstractmethod\n\nclass StorageBackend(ABC):\n    @abstractmethod\n    def get(self, key: str):\n        pass\n\n    @abstractmethod\n    def set(self, key: str, value) -> None:\n        pass\n\n    @abstractmethod\n    def delete(self, key: str) -> None:\n        pass\n\n    @abstractmethod\n    def list_keys(self) -> list:\n        pass\n\nclass MemoryStorage(StorageBackend):\n    def __init__(self):\n        self._store = {}\n\n    def get(self, key: str):\n        return self._store.get(key)\n\n    def set(self, key: str, value) -> None:\n        self._store[key] = value\n\n    def delete(self, key: str) -> None:\n        self._store.pop(key, None)\n\n    def list_keys(self) -> list:\n        return list(self._store.keys())\n",
+    "hints": "Implement the abstract methods with a simple dictionary backend."
+  },
+  {
+    "id": "feature_067",
+    "task_type": "feature_development",
+    "difficulty": "hard",
+    "description": "Implement a class for a min-heap that supports insert, extract_min, and decrease_key operations.",
+    "starter_code": "\nclass MinHeap:\n    def __init__(self):\n        pass\n\n    def insert(self, key: int, value=None) -> None:\n        pass\n\n    def extract_min(self):\n        pass\n\n    def decrease_key(self, index: int, new_key: int) -> None:\n        pass\n\n    def is_empty(self) -> bool:\n        pass\n",
+    "test_code": "\nclass MinHeap:\n    def __init__(self):\n        pass\n\n    def insert(self, key: int, value=None) -> None:\n        pass\n\n    def extract_min(self):\n        pass\n\n    def decrease_key(self, index: int, new_key: int) -> None:\n        pass\n\n    def is_empty(self) -> bool:\n        pass\n",
+    "solution": "\nclass MinHeap:\n    def __init__(self):\n        self.heap = []\n        self.pos = {}\n\n    def _swap(self, i, j):\n        self.pos[self.heap[i][1]] = j\n        self.pos[self.heap[j][1]] = i\n        self.heap[i], self.heap[j] = self.heap[j], self.heap[i]\n\n    def _sift_up(self, i):\n        while i > 0:\n            parent = (i - 1) // 2\n            if self.heap[i][0] < self.heap[parent][0]:\n                self._swap(i, parent)\n                i = parent\n            else:\n                break\n\n    def _sift_down(self, i):\n        while True:\n            smallest = i\n            left = 2 * i + 1\n            right = 2 * i + 2\n            if left < len(self.heap) and self.heap[left][0] < self.heap[smallest][0]:\n                smallest = left\n            if right < len(self.heap) and self.heap[right][0] < self.heap[smallest][0]:\n                smallest = right\n            if smallest != i:\n                self._swap(i, smallest)\n                i = smallest\n            else:\n                break\n\n    def insert(self, key: int, value=None) -> None:\n        if value is None:\n            value = key\n        self.heap.append((key, value))\n        self.pos[value] = len(self.heap) - 1\n        self._sift_up(len(self.heap) - 1)\n\n    def extract_min(self):\n        if not self.heap:\n            raise IndexError(\"Heap is empty\")\n        key, value = self.heap[0]\n        last = self.heap.pop()\n        del self.pos[value]\n        if self.heap:\n            self.heap[0] = last\n            self.pos[last[1]] = 0\n            self._sift_down(0)\n        return key, value\n\n    def decrease_key(self, index: int, new_key: int) -> None:\n        value = self.heap[index][1]\n        self.heap[index] = (new_key, value)\n        self._sift_up(index)\n\n    def is_empty(self) -> bool:\n        return len(self.heap) == 0\n",
+    "hints": "Use an array-based heap with sift-up and sift-down operations."
+  },
+  {
+    "id": "feature_036",
+    "task_type": "feature_development",
+    "difficulty": "medium",
+    "description": "Implement a function that finds the longest common subsequence of two strings.",
+    "starter_code": "\ndef longest_common_subsequence(s1: str, s2: str) -> str:\n    pass\n",
+    "test_code": "\ndef longest_common_subsequence(s1: str, s2: str) -> str:\n    pass\n",
+    "solution": "\ndef longest_common_subsequence(s1: str, s2: str) -> str:\n    m, n = len(s1), len(s2)\n    dp = [[0] * (n + 1) for _ in range(m + 1)]\n    for i in range(1, m + 1):\n        for j in range(1, n + 1):\n            if s1[i - 1] == s2[j - 1]:\n                dp[i][j] = dp[i - 1][j - 1] + 1\n            else:\n                dp[i][j] = max(dp[i - 1][j], dp[i][j - 1])\n    result = []\n    i, j = m, n\n    while i > 0 and j > 0:\n        if s1[i - 1] == s2[j - 1]:\n            result.append(s1[i - 1])\n            i -= 1\n            j -= 1\n        elif dp[i - 1][j] > dp[i][j - 1]:\n            i -= 1\n        else:\n            j -= 1\n    return ''.join(reversed(result))\n",
+    "hints": "Use DP to find length, then backtrack to reconstruct the subsequence."
+  },
+  {
+    "id": "feature_031",
+    "task_type": "feature_development",
+    "difficulty": "medium",
+    "description": "Implement a parser for a simple CSV-like format that handles quoted fields and escaped quotes.",
+    "starter_code": "\ndef parse_csv_line(line: str) -> list:\n    pass\n",
+    "test_code": "\ndef parse_csv_line(line: str) -> list:\n    pass\n",
+    "solution": "\ndef parse_csv_line(line: str) -> list:\n    fields = []\n    current = []\n    in_quotes = False\n    i = 0\n    while i < len(line):\n        c = line[i]\n        if in_quotes:\n            if c == '\"':\n                if i + 1 < len(line) and line[i + 1] == '\"':\n                    current.append('\"')\n                    i += 1\n                else:\n                    in_quotes = False\n            else:\n                current.append(c)\n        else:\n            if c == '\"':\n                in_quotes = True\n            elif c == ',':\n                fields.append(''.join(current))\n                current = []\n            else:\n                current.append(c)\n        i += 1\n    fields.append(''.join(current))\n    return fields\n",
+    "hints": "Track quote state and handle doubled quotes as escaped quotes."
+  },
+  {
+    "id": "feature_072",
+    "task_type": "feature_development",
+    "difficulty": "hard",
+    "description": "Implement a class for a bloom filter with add and might_contain methods using multiple hash functions.",
+    "starter_code": "\nimport hashlib\n\nclass BloomFilter:\n    def __init__(self, size: int = 1000, num_hashes: int = 3):\n        pass\n\n    def add(self, item: str) -> None:\n        pass\n\n    def might_contain(self, item: str) -> bool:\n        pass\n",
+    "test_code": "\nimport hashlib\n\nclass BloomFilter:\n    def __init__(self, size: int = 1000, num_hashes: int = 3):\n        pass\n\n    def add(self, item: str) -> None:\n        pass\n\n    def might_contain(self, item: str) -> bool:\n        pass\n",
+    "solution": "\nimport hashlib\n\nclass BloomFilter:\n    def __init__(self, size: int = 1000, num_hashes: int = 3):\n        self.size = size\n        self.num_hashes = num_hashes\n        self.bit_array = [False] * size\n\n    def _get_hashes(self, item: str) -> list:\n        hashes = []\n        for i in range(self.num_hashes):\n            h = hashlib.sha256(f\"{item}_{i}\".encode()).hexdigest()\n            hashes.append(int(h, 16) % self.size)\n        return hashes\n\n    def add(self, item: str) -> None:\n        for pos in self._get_hashes(item):\n            self.bit_array[pos] = True\n\n    def might_contain(self, item: str) -> bool:\n        return all(self.bit_array[pos] for pos in self._get_hashes(item))\n",
+    "hints": "Use multiple hash functions to set bits; check all bits for membership."
+  },
+  {
+    "id": "feature_043",
+    "task_type": "feature_development",
+    "difficulty": "medium",
+    "description": "Implement a function that generates a maze using a randomized depth-first search and returns it as a 2D grid.",
+    "starter_code": "\nimport random\n\ndef generate_maze(rows: int, cols: int) -> list:\n    pass\n",
+    "test_code": "\nimport random\n\ndef generate_maze(rows: int, cols: int) -> list:\n    pass\n",
+    "solution": "\nimport random\n\ndef generate_maze(rows: int, cols: int) -> list:\n    maze = [[1] * (2 * cols + 1) for _ in range(2 * rows + 1)]\n    visited = [[False] * cols for _ in range(rows)]\n\n    def carve(r, c):\n        visited[r][c] = True\n        maze[2 * r + 1][2 * c + 1] = 0\n        directions = [(0, 1), (0, -1), (1, 0), (-1, 0)]\n        random.shuffle(directions)\n        for dr, dc in directions:\n            nr, nc = r + dr, c + dc\n            if 0 <= nr < rows and 0 <= nc < cols and not visited[nr][nc]:\n                maze[2 * r + 1 + dr][2 * c + 1 + dc] = 0\n                carve(nr, nc)\n\n    carve(0, 0)\n    return maze\n",
+    "hints": "Use recursive DFS: carve passages between cells by removing walls."
+  },
+  {
+    "id": "feature_005",
+    "task_type": "feature_development",
+    "difficulty": "easy",
+    "description": "Implement a function that computes the moving average of a list of numbers with a given window size.",
+    "starter_code": "\ndef moving_average(data: list, window: int) -> list:\n    pass\n",
+    "test_code": "\ndef moving_average(data: list, window: int) -> list:\n    pass\n",
+    "solution": "\ndef moving_average(data: list, window: int) -> list:\n    result = []\n    for i in range(len(data) - window + 1):\n        avg = sum(data[i:i + window]) / window\n        result.append(avg)\n    return result\n",
+    "hints": "Slide a window across the list, computing the average for each position."
+  },
+  {
+    "id": "feature_080",
+    "task_type": "feature_development",
+    "difficulty": "expert",
+    "description": "Implement a class implementing a simple virtual machine with garbage collection (reference counting) that supports object creation, method calls, and attribute access.",
+    "starter_code": "\nclass VMObject:\n    def __init__(self, class_name: str = None):\n        pass\n\nclass GarbageCollectedVM:\n    def __init__(self):\n        pass\n\n    def create_object(self, class_name: str = None) -> int:\n        pass\n\n    def set_attribute(self, obj_id: int, attr: str, value) -> None:\n        pass\n\n    def get_attribute(self, obj_id: int, attr: str):\n        pass\n\n    def call_method(self, obj_id: int, method: str, *args):\n        pass\n\n    def ref_count(self, obj_id: int) -> int:\n        pass\n\n    def gc_collect(self) -> int:\n        pass\n",
+    "test_code": "\nclass VMObject:\n    def __init__(self, class_name: str = None):\n        pass\n\nclass GarbageCollectedVM:\n    def __init__(self):\n        pass\n\n    def create_object(self, class_name: str = None) -> int:\n        pass\n\n    def set_attribute(self, obj_id: int, attr: str, value) -> None:\n        pass\n\n    def get_attribute(self, obj_id: int, attr: str):\n        pass\n\n    def call_method(self, obj_id: int, method: str, *args):\n        pass\n\n    def ref_count(self, obj_id: int) -> int:\n        pass\n\n    def gc_collect(self) -> int:\n        pass\n",
+    "solution": "\nclass VMObject:\n    def __init__(self, class_name: str = None):\n        self.class_name = class_name\n        self.attributes = {}\n        self.ref_count = 1\n\nclass GarbageCollectedVM:\n    def __init__(self):\n        self.objects = {}\n        self.next_id = 0\n\n    def create_object(self, class_name: str = None) -> int:\n        obj = VMObject(class_name)\n        obj_id = self.next_id\n        self.next_id += 1\n        self.objects[obj_id] = obj\n        return obj_id\n\n    def set_attribute(self, obj_id: int, attr: str, value) -> None:\n        if obj_id not in self.objects:\n            raise ValueError(\"Object not found\")\n        self.objects[obj_id].attributes[attr] = value\n\n    def get_attribute(self, obj_id: int, attr: str):\n        if obj_id not in self.objects:\n            raise ValueError(\"Object not found\")\n        return self.objects[obj_id].attributes.get(attr)\n\n    def call_method(self, obj_id: int, method: str, *args):\n        if obj_id not in self.objects:\n            raise ValueError(\"Object not found\")\n        func = self.objects[obj_id].attributes.get(method)\n        if callable(func):\n            return func(self, obj_id, *args)\n        return func\n\n    def ref_count(self, obj_id: int) -> int:\n        if obj_id not in self.objects:\n            return 0\n        return self.objects[obj_id].ref_count\n\n    def gc_collect(self) -> int:\n        collected = 0\n        to_delete = [oid for oid, obj in self.objects.items() if obj.ref_count <= 0]\n        for oid in to_delete:\n            del self.objects[oid]\n            collected += 1\n        return collected\n",
+    "hints": "Track objects with IDs, manage reference counts, and collect objects with zero references."
+  },
+  {
+    "id": "feature_075",
+    "task_type": "feature_development",
+    "difficulty": "expert",
+    "description": "Implement a class implementing a concurrent-safe rate-limiting proxy pattern that wraps any callable and enforces rate limits per caller.",
+    "starter_code": "\nimport threading\nimport time\n\nclass RateLimitingProxy:\n    def __init__(self, func, max_calls: int, period: float):\n        pass\n\n    def __call__(self, *args, **kwargs):\n        pass\n",
+    "test_code": "\nimport threading\nimport time\n\nclass RateLimitingProxy:\n    def __init__(self, func, max_calls: int, period: float):\n        pass\n\n    def __call__(self, *args, **kwargs):\n        pass\n",
+    "solution": "\nimport threading\nimport time\nfrom collections import defaultdict\n\nclass RateLimitingProxy:\n    def __init__(self, func, max_calls: int, period: float):\n        self.func = func\n        self.max_calls = max_calls\n        self.period = period\n        self.lock = threading.Lock()\n        self.callers = defaultdict(list)\n\n    def __call__(self, *args, **kwargs):\n        caller_id = kwargs.pop('caller_id', 'default')\n        with self.lock:\n            now = time.time()\n            self.callers[caller_id] = [t for t in self.callers[caller_id] if now - t < self.period]\n            if len(self.callers[caller_id]) >= self.max_calls:\n                raise RuntimeError(f\"Rate limit exceeded for {caller_id}\")\n            self.callers[caller_id].append(now)\n        return self.func(*args, **kwargs)\n",
+    "hints": "Track call timestamps per caller with a lock for thread safety."
+  },
+  {
+    "id": "feature_008",
+    "task_type": "feature_development",
+    "difficulty": "easy",
+    "description": "Implement a function that groups a list of tuples by the first element of each tuple.",
+    "starter_code": "\ndef group_by_first(tuples: list) -> dict:\n    pass\n",
+    "test_code": "\ndef group_by_first(tuples: list) -> dict:\n    pass\n",
+    "solution": "\ndef group_by_first(tuples: list) -> dict:\n    groups = {}\n    for key, value in tuples:\n        groups.setdefault(key, []).append(value)\n    return groups\n",
+    "hints": "Use setdefault or check if key exists before appending."
+  },
+  {
+    "id": "feature_010",
+    "task_type": "feature_development",
+    "difficulty": "easy",
+    "description": "Implement a function that returns the second largest unique number in a list.",
+    "starter_code": "\ndef second_largest(nums: list) -> int:\n    pass\n",
+    "test_code": "\ndef second_largest(nums: list) -> int:\n    pass\n",
+    "solution": "\ndef second_largest(nums: list) -> int:\n    unique = sorted(set(nums), reverse=True)\n    if len(unique) < 2:\n        raise ValueError(\"Need at least two unique numbers\")\n    return unique[1]\n",
+    "hints": "Get unique values, sort them, and pick the second from the end."
+  },
+  {
+    "id": "file_010",
+    "task_type": "file_processing",
+    "difficulty": "easy",
+    "description": "Write a function that writes a list of rows to a CSV file.",
+    "starter_code": "",
+    "test_code": "import tempfile, os, csv\ndef test():\n    path = os.path.join(tempfile.gettempdir(), 'test_write.csv')\n    try:\n        rows = [[\"name\", \"age\"], [\"Alice\", \"30\"], [\"Bob\", \"25\"]]\n        write_csv(path, rows)\n        with open(path, 'r', newline='') as f:\n            reader = csv.reader(f)\n            result = [row for row in reader]\n        assert result == rows\n    finally:\n        if os.path.exists(path):\n            os.unlink(path)\ntest()",
+    "solution": "import csv\ndef write_csv(path, rows):\n    with open(path, 'w', newline='') as f:\n        writer = csv.writer(f)\n        writer.writerows(rows)",
+    "hints": [
+      "Use csv.writer to write CSV files"
+    ]
+  },
+  {
+    "id": "file_032",
+    "task_type": "file_processing",
+    "difficulty": "medium",
+    "description": "Write a function that copies a file from one location to another using shutil.",
+    "starter_code": "",
+    "test_code": "import tempfile, os, shutil\ndef test():\n    base = tempfile.mkdtemp()\n    try:\n        src = os.path.join(base, \"source.txt\")\n        dst = os.path.join(base, \"dest.txt\")\n        with open(src, 'w') as f:\n            f.write(\"copy me\")\n        copy_file(src, dst)\n        assert os.path.exists(dst)\n        with open(dst) as f:\n            assert f.read() == \"copy me\"\n    finally:\n        shutil.rmtree(base)\ntest()",
+    "solution": "import shutil\ndef copy_file(src, dst):\n    shutil.copy2(src, dst)",
+    "hints": [
+      "shutil.copy2 preserves file metadata"
+    ]
+  },
+  {
+    "id": "file_046",
+    "task_type": "file_processing",
+    "difficulty": "hard",
+    "description": "Write a function that performs a three-way merge of sorted files. Given three sorted text files, merge them into a single sorted output file.",
+    "starter_code": "",
+    "test_code": "import tempfile, os\ndef test():\n    files = []\n    for lines in [[\"1\", \"3\", \"5\"], [\"2\", \"4\", \"6\"], [\"0\", \"7\", \"8\"]]:\n        f = tempfile.NamedTemporaryFile(mode='w', suffix='.txt', delete=False)\n        f.write(\"\\n\".join(lines) + \"\\n\")\n        f.close()\n        files.append(f.name)\n    output = os.path.join(tempfile.gettempdir(), 'merged.txt')\n    try:\n        merge_sorted_files(files, output)\n        with open(output) as f:\n            result = [line.strip() for line in f if line.strip()]\n        assert result == sorted(result, key=int)\n        assert len(result) == 9\n    finally:\n        for p in files:\n            os.unlink(p)\n        if os.path.exists(output):\n            os.unlink(output)\ntest()",
+    "solution": "import heapq\ndef merge_sorted_files(input_paths, output_path):\n    files = [open(p, 'r') for p in input_paths]\n    with open(output_path, 'w') as out:\n        for line in heapq.merge(*files):\n            out.write(line)\n    for f in files:\n        f.close()",
+    "hints": [
+      "heapq.merge() efficiently merges sorted iterables"
+    ]
+  },
+  {
+    "id": "file_043",
+    "task_type": "file_processing",
+    "difficulty": "hard",
+    "description": "Write a function that implements a simple file locking mechanism using fcntl (Unix) or msvcrt (Windows). The function should acquire an exclusive lock on a file, perform an operation, and release the lock.",
+    "starter_code": "",
+    "test_code": "import tempfile, os, sys, threading, time\ndef test():\n    path = os.path.join(tempfile.gettempdir(), 'lock_test.txt')\n    try:\n        with open(path, 'w') as f:\n            f.write(\"initial\")\n        results = []\n        def writer(val):\n            with file_lock(path):\n                with open(path, 'r') as f:\n                    current = f.read().strip()\n                time.sleep(0.01)\n                with open(path, 'w') as f:\n                    f.write(val)\n                results.append(val)\n        t1 = threading.Thread(target=writer, args=(\"first\",))\n        t2 = threading.Thread(target=writer, args=(\"second\",))\n        t1.start()\n        t2.start()\n        t1.join()\n        t2.join()\n        with open(path) as f:\n            final = f.read().strip()\n        assert final in (\"first\", \"second\"), f\"Got {final}\"\n    finally:\n        os.unlink(path)\ntest()",
+    "solution": "import os, sys, threading\n\n_file_locks = {}\n_file_locks_lock = threading.Lock()\n\ndef file_lock(path):\n    class FileLock:\n        def __enter__(self):\n            with _file_locks_lock:\n                if path not in _file_locks:\n                    _file_locks[path] = threading.Lock()\n                self._lock = _file_locks[path]\n            self._lock.acquire()\n            return self\n        def __exit__(self, *args):\n            self._lock.release()\n    return FileLock()",
+    "hints": [
+      "Use threading.Lock for cross-platform file locking"
+    ]
+  },
+  {
+    "id": "file_036",
+    "task_type": "file_processing",
+    "difficulty": "medium",
+    "description": "Write a function that reads a file in chunks and returns the total number of bytes read.",
+    "starter_code": "",
+    "test_code": "import tempfile, os\ndef test():\n    data = b\"x\" * 10000\n    with tempfile.NamedTemporaryFile(delete=False) as f:\n        f.write(data)\n        path = f.name\n    try:\n        total = read_in_chunks(path, chunk_size=1024)\n        assert total == 10000\n    finally:\n        os.unlink(path)\ntest()",
+    "solution": "def read_in_chunks(path, chunk_size=8192):\n    total = 0\n    with open(path, 'rb') as f:\n        while True:\n            chunk = f.read(chunk_size)\n            if not chunk:\n                break\n            total += len(chunk)\n    return total",
+    "hints": [
+      "Read file in fixed-size chunks until empty chunk is returned"
+    ]
+  },
+  {
+    "id": "file_057",
+    "task_type": "file_processing",
+    "difficulty": "expert",
+    "description": "Write a function that implements a streaming JSON parser that processes a JSON file line by line (JSON Lines format) without loading the entire file into memory.",
+    "starter_code": "",
+    "test_code": "import tempfile, os, json\ndef test():\n    records = [{\"id\": i, \"data\": f\"record_{i}\"} for i in range(1000)]\n    path = os.path.join(tempfile.gettempdir(), 'stream.jsonl')\n    try:\n        with open(path, 'w') as f:\n            for record in records:\n                f.write(json.dumps(record) + \"\\n\")\n        count = 0\n        total_id = 0\n        for record in stream_jsonl(path):\n            count += 1\n            total_id += record[\"id\"]\n        assert count == 1000\n        assert total_id == sum(range(1000))\n    finally:\n        os.unlink(path)\ntest()",
+    "solution": "import json\ndef stream_jsonl(path):\n    with open(path, 'r') as f:\n        for line in f:\n            line = line.strip()\n            if line:\n                yield json.loads(line)",
+    "hints": [
+      "Read line by line and parse each line as a separate JSON object"
+    ]
+  },
+  {
+    "id": "file_047",
+    "task_type": "file_processing",
+    "difficulty": "hard",
+    "description": "Write a function that creates a tar.gz archive from a directory, preserving the directory structure.",
+    "starter_code": "",
+    "test_code": "import tempfile, os, tarfile\ndef test():\n    base = tempfile.mkdtemp()\n    try:\n        os.makedirs(os.path.join(base, \"subdir\"))\n        with open(os.path.join(base, \"file1.txt\"), 'w') as f:\n            f.write(\"content1\")\n        with open(os.path.join(base, \"subdir\", \"file2.txt\"), 'w') as f:\n            f.write(\"content2\")\n        archive = os.path.join(base, \"archive.tar.gz\")\n        create_tar_gz(archive, base)\n        assert os.path.exists(archive)\n        with tarfile.open(archive, 'r:gz') as tar:\n            names = tar.getnames()\n            assert any(\"file1.txt\" in n for n in names)\n            assert any(\"file2.txt\" in n for n in names)\n    finally:\n        import shutil\n        shutil.rmtree(base)\ntest()",
+    "solution": "import tarfile, os\ndef create_tar_gz(archive_path, source_dir):\n    with tarfile.open(archive_path, 'w:gz') as tar:\n        tar.add(source_dir, arcname=os.path.basename(source_dir))",
+    "hints": [
+      "Use tarfile.open with 'w:gz' mode for gzip-compressed tar"
+    ]
+  },
+  {
+    "id": "file_045",
+    "task_type": "file_processing",
+    "difficulty": "hard",
+    "description": "Write a function that reads a large CSV file in chunks, processes each chunk, and aggregates results. Specifically, compute the sum and count of a numeric column across all chunks.",
+    "starter_code": "",
+    "test_code": "import tempfile, os, csv\ndef test():\n    path = os.path.join(tempfile.gettempdir(), 'large.csv')\n    try:\n        with open(path, 'w', newline='') as f:\n            writer = csv.writer(f)\n            writer.writerow([\"name\", \"value\"])\n            for i in range(1000):\n                writer.writerow([f\"item_{i}\", str(i)])\n        result = aggregate_csv(path, \"value\", chunk_size=200)\n        assert result[\"count\"] == 1000\n        assert result[\"sum\"] == sum(range(1000))\n        assert result[\"mean\"] == 499.5\n    finally:\n        os.unlink(path)\ntest()",
+    "solution": "import csv\ndef aggregate_csv(path, column, chunk_size=1000):\n    total_sum = 0\n    total_count = 0\n    with open(path, 'r', newline='') as f:\n        reader = csv.DictReader(f)\n        for i, row in enumerate(reader):\n            total_sum += float(row[column])\n            total_count += 1\n    return {\n        \"sum\": total_sum,\n        \"count\": total_count,\n        \"mean\": total_sum / total_count if total_count > 0 else 0\n    }",
+    "hints": [
+      "Process rows one at a time to handle large files without loading all into memory"
+    ]
+  },
+  {
+    "id": "file_028",
+    "task_type": "file_processing",
+    "difficulty": "medium",
+    "description": "Write a function that writes bytes to a binary file.",
+    "starter_code": "",
+    "test_code": "import tempfile, os\ndef test():\n    data = bytes(range(256))\n    path = os.path.join(tempfile.gettempdir(), 'test.bin')\n    try:\n        write_binary(path, data)\n        with open(path, 'rb') as f:\n            assert f.read() == data\n    finally:\n        os.unlink(path)\ntest()",
+    "solution": "def write_binary(path, data):\n    with open(path, 'wb') as f:\n        f.write(data)",
+    "hints": [
+      "Open the file with 'wb' mode for binary writing"
+    ]
+  },
+  {
+    "id": "pkg_018",
+    "task_type": "packaging",
+    "difficulty": "medium",
+    "description": "# Set Up tox for Multi-Python Testing\n\nCreate a `tox.ini` that tests against Python 3.9, 3.10, 3.11, and 3.12. Each environment should:\n- Install the package with `pip install -e \".[dev]\"`\n- Run `pytest`\n- Run `ruff check .`",
+    "starter_code": "def create_tox():\n    # Return the contents of tox.ini as a string\n    pass",
+    "test_code": "def check():\n    result = create_tox()\n    assert isinstance(result, str), \"create_tox must return a string\"\n    assert \"[tox]\" in result\n    assert \"envlist\" in result\n    for v in [\"py39\", \"py310\", \"py311\", \"py312\"]:\n        assert v in result\n    assert \"pytest\" in result\n    assert \"ruff check\" in result\n    return True\ncheck()",
+    "solution": "def create_tox():\n    return \"\"\"[tox]\nenvlist = py39, py310, py311, py312\n\n[testenv]\ndeps = -e \".[dev]\"\ncommands =\n    pytest\n    ruff check .\n\"\"\"",
+    "hints": [
+      "Use tox.ini format with [tox] envlist and [testenv] with deps and commands."
+    ]
+  },
+  {
+    "id": "pkg_036",
+    "task_type": "packaging",
+    "difficulty": "hard",
+    "description": "# Configure Build Matrix for Cross-Platform Testing\n\nCreate a GitHub Actions workflow `.github/workflows/matrix.yml` that tests on:\n- OS matrix: `ubuntu-latest`, `windows-latest`, `macos-latest`\n- Python matrix: `3.10`, `3.11`, `3.12`\n- Runs `pytest`\n- Uses `fail-fast: false` so all combinations run even if one fails\n- Shows a summary of results",
+    "starter_code": "def create_workflow():\n    # Return the contents of .github/workflows/matrix.yml as a string\n    pass",
+    "test_code": "import yaml\ndef check():\n    result = create_workflow()\n    assert isinstance(result, str), \"create_workflow must return a string\"\n    data = yaml.safe_load(result)\n    strategy = data[\"jobs\"][\"test\"][\"strategy\"]\n    assert strategy[\"fail-fast\"] is False\n    matrix = strategy[\"matrix\"]\n    assert \"ubuntu-latest\" in matrix[\"os\"]\n    assert \"windows-latest\" in matrix[\"os\"]\n    assert \"macos-latest\" in matrix[\"os\"]\n    assert \"3.10\" in matrix[\"python-version\"]\n    return True\ncheck()",
+    "solution": "def create_workflow():\n    return \"\"\"name: Cross-Platform Matrix\n\non:\n  push:\n    branches: [main]\n  pull_request:\n\njobs:\n  test:\n    runs-on: ${{ matrix.os }}\n    strategy:\n      fail-fast: false\n      matrix:\n        os: [ubuntu-latest, windows-latest, macos-latest]\n        python-version: [\"3.10\", \"3.11\", \"3.12\"]\n    steps:\n      - uses: actions/checkout@v4\n      - uses: actions/setup-python@v5\n        with:\n          python-version: ${{ matrix.python-version }}\n      - run: pip install -e \".[dev]\"\n      - run: pytest -v\n\"\"\"",
+    "hints": [
+      "Use strategy.matrix for os and python-version with fail-fast: false."
+    ]
+  },
+  {
+    "id": "pkg_007",
+    "task_type": "packaging",
+    "difficulty": "easy",
+    "description": "# Use Flit as Build Backend\n\nSwitch the build backend from setuptools to flit. Flit uses `flit_core` as the build requirement and `flit_core.api` as the backend.\n\n```toml\n[build-system]\nrequires = [\"setuptools>=69.0\"]\nbuild-backend = \"setuptools.backends._legacy:_Backend\"\n\n[project]\nname = \"lightweight\"\nversion = \"0.2.0\"\ndescription = \"A lightweight package\"\nrequires-python = \">=3.8\"\n```\n\nReplace the build system with flit and remove the `requires-python` from `[project]` (flit reads it from the `__init__.py` `__version__` and metadata). Keep `requires-python` in `[project]` for clarity.",
+    "starter_code": "def create_config():\n    # Return the corrected pyproject.toml as a string\n    pass",
+    "test_code": "import tomllib\ndef check():\n    result = create_config()\n    assert isinstance(result, str), \"create_config must return a string\"\n    data = tomllib.loads(result)\n    assert any(\"flit_core\" in r for r in data[\"build-system\"][\"requires\"])\n    assert data[\"build-system\"][\"build-backend\"] == \"flit_core.api\"\n    assert data[\"project\"][\"name\"] == \"lightweight\"\n    return True\ncheck()",
+    "solution": "def create_config():\n    return \"\"\"[build-system]\nrequires = [\"flit_core>=3.4\"]\nbuild-backend = \"flit_core.api\"\n\n[project]\nname = \"lightweight\"\nversion = \"0.2.0\"\ndescription = \"A lightweight package\"\nrequires-python = \">=3.8\"\n\"\"\"",
+    "hints": [
+      "Flit uses flit_core as both the build requirement and the backend module."
+    ]
+  },
+  {
+    "id": "pkg_038",
+    "task_type": "packaging",
+    "difficulty": "hard",
+    "description": "# Create a Full Project Skeleton with All Configs\n\nCreate a `pyproject.toml` that includes ALL of the following in one file:\n- Build system: setuptools\n- Project metadata: name `fullstack`, version `1.0.0`, description, license MIT, authors, requires-python >= 3.10\n- Dependencies: `fastapi>=0.100`, `uvicorn>=0.23`, `sqlalchemy>=2.0`\n- Optional deps: `dev` (pytest, ruff, mypy, pre-commit), `test` (pytest-cov, pytest-asyncio)\n- Entry point: `fullstack = \"fullstack.main:app\"`\n- Ruff config: line-length 100, select E/F/W/I/UP/B\n- Mypy config: strict mode, python 3.11\n- Pytest config: testpaths tests, addopts verbose\n- Hatch build: packages src/fullstack",
+    "starter_code": "def create_config():\n    # Return the complete pyproject.toml as a string\n    pass",
+    "test_code": "import tomllib\ndef check():\n    result = create_config()\n    assert isinstance(result, str), \"create_config must return a string\"\n    data = tomllib.loads(result)\n    assert data[\"project\"][\"name\"] == \"fullstack\"\n    assert data[\"project\"][\"version\"] == \"1.0.0\"\n    assert len(data[\"project\"][\"dependencies\"]) == 3\n    assert \"dev\" in data[\"project\"][\"optional-dependencies\"]\n    assert \"test\" in data[\"project\"][\"optional-dependencies\"]\n    assert data[\"project\"][\"scripts\"][\"fullstack\"] == \"fullstack.main:app\"\n    assert data[\"tool\"][\"ruff\"][\"line-length\"] == 100\n    assert data[\"tool\"][\"mypy\"][\"strict\"] is True\n    assert \"tests\" in data[\"tool\"][\"pytest\"][\"ini_options\"][\"testpaths\"]\n    return True\ncheck()",
+    "solution": "def create_config():\n    return \"\"\"[build-system]\nrequires = [\"setuptools>=69.0\"]\nbuild-backend = \"setuptools.backends._legacy:_Backend\"\n\n[project]\nname = \"fullstack\"\nversion = \"1.0.0\"\ndescription = \"A full-stack Python application\"\nlicense = \"MIT\"\nauthors = [{name = \"Developer\", email = \"dev@fullstack.io\"}]\nrequires-python = \">=3.10\"\ndependencies = [\n    \"fastapi>=0.100\",\n    \"uvicorn>=0.23\",\n    \"sqlalchemy>=2.0\",\n]\n\n[project.optional-dependencies]\ndev = [\"pytest>=7.0\", \"ruff>=0.1.0\", \"mypy>=1.0\", \"pre-commit>=3.0\"]\ntest = [\"pytest-cov>=4.0\", \"pytest-asyncio>=0.21\"]\n\n[project.scripts]\nfullstack = \"fullstack.main:app\"\n\n[tool.ruff]\nline-length = 100\ntarget-version = \"py310\"\n\n[tool.ruff.lint]\nselect = [\"E\", \"F\", \"W\", \"I\", \"UP\", \"B\"]\n\n[tool.mypy]\npython_version = \"3.11\"\nstrict = true\n\n[tool.pytest.ini_options]\ntestpaths = [\"tests\"]\naddopts = \"-v --tb=short\"\n\n[tool.setuptools.packages.find]\nwhere = [\"src\"]\n\"\"\"",
+    "hints": [
+      "Combine all configuration sections into one comprehensive pyproject.toml file."
+    ]
+  },
+  {
+    "id": "pkg_001",
+    "task_type": "packaging",
+    "difficulty": "easy",
+    "description": "# Create a Basic pyproject.toml\n\nCreate a `pyproject.toml` file from scratch for a package called `myutils` version `1.0.0`.\n\nThe file must:\n- Set the build system to setuptools with a minimum version of 69.0\n- Define a `[project]` table with `name = \"myutils\"` and `version = \"1.0.0\"`\n- Include a `description = \"A collection of utility functions\"`\n- Include `requires-python = \">=3.8\"`",
+    "starter_code": "def create_config():\n    # Return the contents of pyproject.toml as a string\n    pass",
+    "test_code": "import tomllib\ndef check():\n    result = create_config()\n    assert isinstance(result, str), \"create_config must return a string\"\n    data = tomllib.loads(result)\n    assert \"build-system\" in data, \"Missing build-system\"\n    assert data[\"build-system\"][\"requires\"][0].startswith(\"setuptools\"), \"Build system should use setuptools\"\n    assert \"project\" in data, \"Missing [project]\"\n    assert data[\"project\"][\"name\"] == \"myutils\"\n    assert data[\"project\"][\"version\"] == \"1.0.0\"\n    assert data[\"project\"][\"description\"] == \"A collection of utility functions\"\n    assert data[\"project\"][\"requires-python\"] == \">=3.8\"\n    return True\ncheck()",
+    "solution": "def create_config():\n    return \"\"\"[build-system]\nrequires = [\"setuptools>=69.0\"]\nbuild-backend = \"setuptools.backends._legacy:_Backend\"\n\n[project]\nname = \"myutils\"\nversion = \"1.0.0\"\ndescription = \"A collection of utility functions\"\nrequires-python = \">=3.8\"\n\"\"\"",
+    "hints": [
+      "Use TOML format with [build-system] and [project] tables."
+    ]
+  },
+  {
+    "id": "pkg_005",
+    "task_type": "packaging",
+    "difficulty": "easy",
+    "description": "# Add Optional Dependencies (Extras)\n\nA package needs optional dependency groups. It should have:\n- `dev` extra: `pytest>=7.0`, `ruff>=0.1.0`\n- `docs` extra: `sphinx>=5.0`, `sphinx-rtd-theme>=1.0`\n\n```toml\n[project]\nname = \"mylib\"\nversion = \"0.1.0\"\ndescription = \"My library\"\n```\n\nAdd the `[project.optional-dependencies]` table.",
+    "starter_code": "def create_config():\n    # Return the corrected pyproject.toml as a string\n    pass",
+    "test_code": "import tomllib\ndef check():\n    result = create_config()\n    assert isinstance(result, str), \"create_config must return a string\"\n    data = tomllib.loads(result)\n    od = data[\"project\"][\"optional-dependencies\"]\n    assert \"dev\" in od\n    assert \"docs\" in od\n    assert \"pytest>=7.0\" in od[\"dev\"]\n    assert \"ruff>=0.1.0\" in od[\"dev\"]\n    assert \"sphinx>=5.0\" in od[\"docs\"]\n    assert \"sphinx-rtd-theme>=1.0\" in od[\"docs\"]\n    return True\ncheck()",
+    "solution": "def create_config():\n    return \"\"\"[project]\nname = \"mylib\"\nversion = \"0.1.0\"\ndescription = \"My library\"\n\n[project.optional-dependencies]\ndev = [\"pytest>=7.0\", \"ruff>=0.1.0\"]\ndocs = [\"sphinx>=5.0\", \"sphinx-rtd-theme>=1.0\"]\n\"\"\"",
+    "hints": [
+      "Add [project.optional-dependencies] with each extra as a key mapping to a dependency list."
+    ]
+  },
+  {
+    "id": "perf_028",
+    "task_type": "performance",
+    "difficulty": "medium",
+    "description": "This function generates all permutations of a list using repeated slicing:\n\n```python\ndef permutations(lst):\n    if len(lst) <= 1:\n        return [lst]\n    result = []\n    for i, item in enumerate(lst):\n        rest = lst[:i] + lst[i+1:]\n        for p in permutations(rest):\n            result.append([item] + p)\n    return result\n```\n\nFor large lists, this creates many intermediate lists. Optimize by generating permutations in-place.",
+    "starter_code": "",
+    "test_code": "import time\n\nr = permutations([1, 2, 3])\nassert sorted(map(tuple, r)) == [(1,2,3),(1,3,2),(2,1,3),(2,3,1),(3,1,2),(3,2,1)]\n\nr = permutations([])\nassert r == [[]]\n\nr = permutations([1])\nassert r == [[1]]\n\nstart = time.time()\nr = permutations([1, 2, 3, 4, 5, 6, 7, 8])\nelapsed = time.time() - start\nassert len(r) == 40320\nassert elapsed < 10.0, f\"Took {elapsed:.3f}s\" ",
+    "solution": "def permutations(lst):\n    result = []\n    lst = list(lst)\n    def _backtrack(start):\n        if start == len(lst):\n            result.append(lst[:])\n            return\n        for i in range(start, len(lst)):\n            lst[start], lst[i] = lst[i], lst[start]\n            _backtrack(start + 1)\n            lst[start], lst[i] = lst[i], lst[start]\n    _backtrack(0)\n    return result",
+    "hints": [
+      "In-place swapping avoids creating intermediate list copies at each level"
+    ]
+  },
+  {
+    "id": "perf_054",
+    "task_type": "performance",
+    "difficulty": "hard",
+    "description": "This function computes the number of ways to make change for a target amount:\n\n```python\ndef count_ways(coins, amount):\n    def helper(remaining, idx):\n        if remaining == 0:\n            return 1\n        if remaining < 0 or idx >= len(coins):\n            return 0\n        count = 0\n        for use in range(remaining // coins[idx] + 1):\n            count += helper(remaining - use * coins[idx], idx + 1)\n        return count\n    return helper(amount, 0)\n```\n\nThis is exponential. Optimize using dynamic programming.",
+    "starter_code": "",
+    "test_code": "import time\n\nassert count_ways([1, 5, 10, 25], 50) == 49\nassert count_ways([2], 3) == 0\nassert count_ways([1], 0) == 1\n\nstart = time.time()\nr = count_ways([1, 5, 10, 25, 50], 1000)\nelapsed = time.time() - start\nassert r > 0\nassert elapsed < 5.0, f\"Took {elapsed:.3f}s\" ",
+    "solution": "def count_ways(coins, amount):\n    dp = [0] * (amount + 1)\n    dp[0] = 1\n    for coin in coins:\n        for a in range(coin, amount + 1):\n            dp[a] += dp[a - coin]\n    return dp[amount]",
+    "hints": [
+      "DP iteratively builds the number of ways using each coin denomination"
+    ]
+  },
+  {
+    "id": "perf_006",
+    "task_type": "performance",
+    "difficulty": "easy",
+    "description": "This function checks if a number is prime by testing all divisors up to n:\n\n```python\ndef is_prime(n):\n    if n < 2:\n        return False\n    for i in range(2, n):\n        if n % i == 0:\n            return False\n    return True\n```\n\nOptimize by only checking up to the square root of n.",
+    "starter_code": "",
+    "test_code": "import time, math\n\nassert is_prime(2) == True\nassert is_prime(17) == True\nassert is_prime(1) == False\nassert is_prime(4) == False\nassert is_prime(9973) == True\n\nstart = time.time()\nfor n in range(2, 10000):\n    is_prime(n)\nelapsed = time.time() - start\nassert elapsed < 2.0, f\"Took {elapsed:.3f}s for 10k checks\" ",
+    "solution": "def is_prime(n):\n    if n < 2:\n        return False\n    if n < 4:\n        return True\n    if n % 2 == 0 or n % 3 == 0:\n        return False\n    i = 5\n    while i * i <= n:\n        if n % i == 0 or n % (i + 2) == 0:\n            return False\n        i += 6\n    return True",
+    "hints": [
+      "Only check divisors up to sqrt(n); skip multiples of 2 and 3"
+    ]
+  },
+  {
+    "id": "perf_004",
+    "task_type": "performance",
+    "difficulty": "easy",
+    "description": "This function sums even numbers from a list by iterating twice — once with append, then summing:\n\n```python\ndef sum_evens(nums):\n    evens = []\n    for n in nums:\n        if n % 2 == 0:\n            evens.append(n)\n    total = 0\n    for e in evens:\n        total += e\n    return total\n```\n\nOptimize by summing in a single pass with a generator expression.",
+    "starter_code": "",
+    "test_code": "import time\n\nassert sum_evens([1, 2, 3, 4, 5, 6]) == 12\nassert sum_evens([1, 3, 5]) == 0\nassert sum_evens([]) == 0\n\nnums = list(range(100000))\nstart = time.time()\nresult = sum_evens(nums)\nelapsed = time.time() - start\nassert result == sum(range(0, 100000, 2))\nassert elapsed < 1.0, f\"Took {elapsed:.3f}s\" ",
+    "solution": "def sum_evens(nums):\n    return sum(n for n in nums if n % 2 == 0)",
+    "hints": [
+      "Combine filtering and summing into a single pass"
+    ]
+  },
+  {
+    "id": "perf_053",
+    "task_type": "performance",
+    "difficulty": "hard",
+    "description": "This function computes all pairs that sum to a target:\n\n```python\ndef two_sum_pairs(nums, target):\n    result = []\n    for i in range(len(nums)):\n        for j in range(i + 1, len(nums)):\n            if nums[i] + nums[j] == target:\n                result.append((nums[i], nums[j]))\n    return result\n```\n\nOptimize using a hash map to find complements in O(n).",
+    "starter_code": "",
+    "test_code": "import time\n\nr = two_sum_pairs([1, 2, 3, 4, 5], 6)\nassert sorted(r) == [(1, 5), (2, 4)]\n\nassert two_sum_pairs([1, 1, 1], 2) == [(1, 1), (1, 1), (1, 1)]\n\nbig = list(range(100000))\nstart = time.time()\nr = two_sum_pairs(big, 99999)\nelapsed = time.time() - start\nassert len(r) == 50000\nassert elapsed < 5.0, f\"Took {elapsed:.3f}s\" ",
+    "solution": "def two_sum_pairs(nums, target):\n    result = []\n    seen = {}\n    for num in nums:\n        complement = target - num\n        if complement in seen:\n            for _ in range(seen[complement]):\n                result.append((complement, num))\n        seen[num] = seen.get(num, 0) + 1\n    return result",
+    "hints": [
+      "Track seen counts; for each num, find how many complements exist"
+    ]
+  },
+  {
+    "id": "perf_032",
+    "task_type": "performance",
+    "difficulty": "medium",
+    "description": "This function computes matrix multiplication using nested loops:\n\n```python\ndef mat_mul(a, b):\n    n = len(a)\n    m = len(b[0])\n    k = len(b)\n    result = [[0] * m for _ in range(n)]\n    for i in range(n):\n        for j in range(m):\n            for p in range(k):\n                result[i][j] += a[i][p] * b[p][j]\n    return result\n```\n\nOptimize by using list comprehensions with sum and zip for each row.",
+    "starter_code": "",
+    "test_code": "import time\n\na = [[1, 2], [3, 4]]\nb = [[5, 6], [7, 8]]\nr = mat_mul(a, b)\nassert r == [[19, 22], [43, 50]]\n\na = [[1, 0], [0, 1]]\nb = [[5, 6], [7, 8]]\nassert mat_mul(a, b) == b\n\na = [[1, 2, 3]]  # 1x3\nb = [[4], [5], [6]]  # 3x1\nassert mat_mul(a, b) == [[32]]\n\nn = 50\na = [[i + j for j in range(n)] for i in range(n)]\nb = [[i * j for j in range(n)] for i in range(n)]\nstart = time.time()\nr = mat_mul(a, b)\nelapsed = time.time() - start\nassert elapsed < 10.0, f\"Took {elapsed:.3f}s\" ",
+    "solution": "def mat_mul(a, b):\n    b_t = list(zip(*b))\n    return [[sum(ai * bj for ai, bj in zip(row, col)) for col in b_t] for row in a]",
+    "hints": [
+      "Transpose b once, then use zip to compute dot products efficiently"
+    ]
+  },
+  {
+    "id": "perf_033",
+    "task_type": "performance",
+    "difficulty": "medium",
+    "description": "This function computes all prime numbers up to n using trial division:\n\n```python\ndef sieve_primes(n):\n    primes = []\n    for num in range(2, n + 1):\n        is_prime = True\n        for p in primes:\n            if p * p > num:\n                break\n            if num % p == 0:\n                is_prime = False\n                break\n        if is_prime:\n            primes.append(num)\n    return primes\n```\n\nOptimize using the Sieve of Eratosthenes.",
+    "starter_code": "",
+    "test_code": "import time\n\nassert sieve_primes(10) == [2, 3, 5, 7]\nassert sieve_primes(2) == [2]\nassert sieve_primes(1) == []\n\nstart = time.time()\nr = sieve_primes(100000)\nelapsed = time.time() - start\nassert 99991 in r\nassert len(r) == 9592\nassert elapsed < 5.0, f\"Took {elapsed:.3f}s\" ",
+    "solution": "def sieve_primes(n):\n    if n < 2:\n        return []\n    is_prime = [True] * (n + 1)\n    is_prime[0] = is_prime[1] = False\n    for i in range(2, int(n**0.5) + 1):\n        if is_prime[i]:\n            for j in range(i * i, n + 1, i):\n                is_prime[j] = False\n    return [i for i in range(2, n + 1) if is_prime[i]]",
+    "hints": [
+      "Sieve of Eratosthenes marks composites efficiently in O(n log log n)"
+    ]
+  },
+  {
+    "id": "perf_017",
+    "task_type": "performance",
+    "difficulty": "medium",
+    "description": "This function computes the dot product of two vectors using a manual loop:\n\n```python\ndef dot_product(a, b):\n    result = 0\n    for i in range(len(a)):\n        result += a[i] * b[i]\n    return result\n```\n\nOptimize using zip and sum with a generator expression.",
+    "starter_code": "",
+    "test_code": "import time\n\nassert dot_product([1, 2, 3], [4, 5, 6]) == 32\nassert dot_product([0], [0]) == 0\nassert dot_product([1, -1], [1, -1]) == 2\n\na = list(range(100000))\nb = list(range(100000))\nstart = time.time()\nr = dot_product(a, b)\nelapsed = time.time() - start\nassert elapsed < 2.0, f\"Took {elapsed:.3f}s\" ",
+    "solution": "def dot_product(a, b):\n    return sum(x * y for x, y in zip(a, b))",
+    "hints": [
+      "zip pairs elements efficiently; sum with a generator avoids intermediate list"
+    ]
+  },
+  {
+    "id": "perf_041",
+    "task_type": "performance",
+    "difficulty": "medium",
+    "description": "This function computes the k-th largest element by sorting the entire array:\n\n```python\ndef kth_largest(lst, k):\n    return sorted(lst, reverse=True)[k-1]\n```\n\nOptimize using a min-heap of size k for O(n log k) time.",
+    "starter_code": "",
+    "test_code": "import time, heapq\n\nassert kth_largest([3, 2, 1, 5, 6, 4], 2) == 5\nassert kth_largest([3, 2, 3, 1, 2, 4, 5, 5, 6], 4) == 4\nassert kth_largest([1], 1) == 1\n\nbig = list(range(100000))\nstart = time.time()\nr = kth_largest(big, 50000)\nelapsed = time.time() - start\nassert r == 50000\nassert elapsed < 3.0, f\"Took {elapsed:.3f}s\" ",
+    "solution": "import heapq\n\ndef kth_largest(lst, k):\n    return heapq.nlargest(k, lst)[-1]",
+    "hints": [
+      "heapq.nlargest maintains a heap of size k, more efficient than full sort"
+    ]
+  },
+  {
+    "id": "refactor_020",
+    "task_type": "refactoring",
+    "difficulty": "medium",
+    "description": "A function uses a large if/elif to handle different payment types.\nORIGINAL:\n```python\ndef process_payment(method, amount):\n    if method == 'credit_card':\n        fee = amount * 0.029 + 0.30\n        return {'method': method, 'amount': amount, 'fee': round(fee, 2)}\n    elif method == 'paypal':\n        fee = amount * 0.034 + 0.30\n        return {'method': method, 'amount': amount, 'fee': round(fee, 2)}\n    elif method == 'bank_transfer':\n        fee = min(amount * 0.01, 5.0)\n        return {'method': method, 'amount': amount, 'fee': round(fee, 2)}\n    else:\n        raise ValueError(f'Unknown method: {method}')\n```\nRefactor using a strategy dictionary.\n",
+    "starter_code": "",
+    "test_code": "assert process_payment('credit_card', 100)['fee'] == 3.2\nassert process_payment('paypal', 100)['fee'] == 3.7\nassert process_payment('bank_transfer', 100)['fee'] == 1.0\nassert process_payment('bank_transfer', 1000)['fee'] == 5.0\ntry:\n    process_payment('bitcoin', 100)\n    assert False\nexcept ValueError:\n    pass\n",
+    "solution": "def _cc_fee(a): return round(a * 0.029 + 0.30, 2)\ndef _paypal_fee(a): return round(a * 0.034 + 0.30, 2)\ndef _bank_fee(a): return round(min(a * 0.01, 5.0), 2)\n_STRATEGIES = {'credit_card': _cc_fee, 'paypal': _paypal_fee, 'bank_transfer': _bank_fee}\ndef process_payment(method, amount):\n    fee_fn = _STRATEGIES.get(method)\n    if fee_fn is None:\n        raise ValueError(f'Unknown method: {method}')\n    return {'method': method, 'amount': amount, 'fee': fee_fn(amount)}\n",
+    "hints": [
+      "Define a fee function for each method.",
+      "Store them in a dict and look up by method name."
+    ]
+  },
+  {
+    "id": "refactor_023",
+    "task_type": "refactoring",
+    "difficulty": "medium",
+    "description": "Build a matrix transpose with nested loops.\nORIGINAL:\n```python\ndef transpose(matrix):\n    rows, cols = len(matrix), len(matrix[0])\n    result = []\n    for c in range(cols):\n        new_row = []\n        for r in range(rows):\n            new_row.append(matrix[r][c])\n        result.append(new_row)\n    return result\n```\nRewrite using zip.\n",
+    "starter_code": "",
+    "test_code": "assert transpose([[1, 2, 3], [4, 5, 6]]) == [[1, 4], [2, 5], [3, 6]]\nassert transpose([[1], [2], [3]]) == [[1, 2, 3]]\nassert transpose([[1, 2]]) == [[1], [2]]\n",
+    "solution": "def transpose(matrix):\n    return [list(row) for row in zip(*matrix)]\n",
+    "hints": [
+      "zip(*matrix) unpacks rows and zips columns."
+    ]
+  },
+  {
+    "id": "refactor_030",
+    "task_type": "refactoring",
+    "difficulty": "medium",
+    "description": "Two data exporters share structure but differ in delimiter.\nORIGINAL:\n```python\ndef export_csv(data):\n    lines = [','.join(str(v) for v in row) for row in data]\n    header = ','.join(str(i) for i in range(len(data[0])))\n    return header + '\n' + '\n'.join(lines)\ndef export_tsv(data):\n    lines = ['\t'.join(str(v) for v in row) for row in data]\n    header = '\t'.join(str(i) for i in range(len(data[0])))\n    return header + '\n' + '\n'.join(lines)\n```\nRefactor using a base class with a template method.\n",
+    "starter_code": "",
+    "test_code": "data = [[1, 2], [3, 4]]\nassert export_csv(data) == '0,1\\n1,2\\n3,4'\nassert export_tsv(data) == '0\\t1\\n1\\t2\\n3\\t4'\n",
+    "solution": "class DataExporter:\n    delimiter = ','\n\n    def export(self, data):\n        header = self.delimiter.join(str(i) for i in range(len(data[0])))\n        lines = [self.delimiter.join(str(v) for v in row) for row in data]\n        return header + '\\n' + '\\n'.join(lines)\ndef export_csv(data):\n    exp = DataExporter(); exp.delimiter = ','\n    return exp.export(data)\ndef export_tsv(data):\n    exp = DataExporter(); exp.delimiter = '\t'\n    return exp.export(data)\n",
+    "hints": [
+      "Define a base class with a template method export().",
+      "Subclasses or instances override the delimiter."
+    ]
+  },
+  {
+    "id": "refactor_069",
+    "task_type": "refactoring",
+    "difficulty": "expert",
+    "description": "A workflow engine that chains steps with error handling, logging, and rollback.\nORIGINAL:\n```python\nclass Workflow:\n    def __init__(self): self.steps = []\n    def add_step(self, name, fn): self.steps.append((name, fn))\n    def run(self, context):\n        executed = []\n        for name, fn in self.steps:\n            try:\n                result = fn(context)\n                context.update(result)\n                executed.append(name)\n            except Exception as e:\n                for step_name in reversed(executed):\n                    print(f'Rolling back {step_name}')\n                raise\n        return context\n```\nRefactor into a Step class hierarchy with before/after hooks.\n",
+    "starter_code": "",
+    "test_code": "class ValidateStep(Step):\n    def __init__(self, name, validator): super().__init__(name); self._validator = validator\n    def execute(self, ctx):\n        if not self._validator(ctx): raise ValueError(f'{self._name} validation failed')\n        return {}\nclass TransformStep(Step):\n    def __init__(self, name, fn): super().__init__(name); self._fn = fn\n    def execute(self, ctx): return self._fn(ctx)\nwf = Workflow()\nwf.add_step(ValidateStep('check', lambda ctx: 'data' in ctx))\nwf.add_step(TransformStep('double', lambda ctx: {'result': ctx['data'] * 2}))\nresult = wf.run({'data': 5})\nassert result == {'data': 5, 'result': 10}\n",
+    "solution": "class Step:\n    def __init__(self, name): self._name = name\n    def execute(self, ctx): raise NotImplementedError\n    def rollback(self, ctx): pass\nclass Workflow:\n    def __init__(self): self._steps = []\n    def add_step(self, step): self._steps.append(step); return self\n    def run(self, context):\n        executed = []\n        for step in self._steps:\n            try:\n                result = step.execute(context)\n                context.update(result)\n                executed.append(step)\n            except Exception:\n                for s in reversed(executed):\n                    s.rollback(context)\n                raise\n        return context\n",
+    "hints": [
+      "Define a Step base class with execute and rollback.",
+      "Each step type implements its own logic."
+    ]
+  },
+  {
+    "id": "refactor_013",
+    "task_type": "refactoring",
+    "difficulty": "easy",
+    "description": "Functions that return True/False based on a condition using if/else.\nORIGINAL:\n```python\ndef is_positive(n):\n    if n > 0: return True\n    else: return False\ndef is_even(n):\n    if n % 2 == 0: return True\n    else: return False\n```\nSimplify each to return the expression directly.\n",
+    "starter_code": "",
+    "test_code": "assert is_positive(5) is True\nassert is_positive(-1) is False\nassert is_positive(0) is False\nassert is_even(4) is True\nassert is_even(3) is False\n",
+    "solution": "def is_positive(n): return n > 0\ndef is_even(n): return n % 2 == 0\n",
+    "hints": [
+      "Return the boolean expression directly."
+    ]
+  },
+  {
+    "id": "refactor_015",
+    "task_type": "refactoring",
+    "difficulty": "easy",
+    "description": "Build all pairs from two lists using nested for loops.\nORIGINAL:\n```python\ndef all_pairs(a, b):\n    result = []\n    for i in range(len(a)):\n        for j in range(len(b)):\n            result.append((a[i], b[j]))\n    return result\n```\nRefactor using a nested comprehension.\n",
+    "starter_code": "",
+    "test_code": "assert all_pairs([1, 2], ['a', 'b']) == [(1, 'a'), (1, 'b'), (2, 'a'), (2, 'b')]\nassert all_pairs([], [1]) == []\nassert all_pairs([1], []) == []\n",
+    "solution": "def all_pairs(a, b):\n    return [(x, y) for x in a for y in b]\n",
+    "hints": [
+      "Nested comprehension directly replaces nested index loops."
+    ]
+  },
+  {
+    "id": "refactor_031",
+    "task_type": "refactoring",
+    "difficulty": "medium",
+    "description": "Manually wrap text at a given width.\nORIGINAL:\n```python\ndef wrap_text(text, width=72):\n    words = text.split()\n    lines, current = [], ''\n    for word in words:\n        if len(current) + len(word) + 1 <= width:\n            current += (' ' if current else '') + word\n        else:\n            lines.append(current); current = word\n    if current: lines.append(current)\n    return '\n'.join(lines)\n```\nRefactor using textwrap.fill().\n",
+    "starter_code": "",
+    "test_code": "import textwrap\ntext = 'The quick brown fox jumps over the lazy dog'\nexpected = textwrap.fill(text, width=20)\nassert wrap_text(text, 20) == expected\nassert wrap_text('short') == 'short'\nassert wrap_text('') == ''\n",
+    "solution": "import textwrap\ndef wrap_text(text, width=72):\n    return textwrap.fill(text, width=width)\n",
+    "hints": [
+      "textwrap.fill() does exactly this."
+    ]
+  },
+  {
+    "id": "refactor_055",
+    "task_type": "refactoring",
+    "difficulty": "hard",
+    "description": "Recursively search a JSON-like structure for a key.\nORIGINAL:\n```python\ndef find_value(data, target_key):\n    if isinstance(data, dict):\n        for key, value in data.items():\n            if key == target_key: return value\n            result = find_value(value, target_key)\n            if result is not None: return result\n    elif isinstance(data, list):\n        for item in data:\n            result = find_value(item, target_key)\n            if result is not None: return result\n    return None\n```\nRefactor using a visitor pattern.\n",
+    "starter_code": "",
+    "test_code": "data = {'a': {'b': {'target': 42}}, 'c': [1, 2, {'target': 99}]}\nassert find_value(data, 'target') == 42\nassert find_value(data, 'a') == {'b': {'target': 42}}\nassert find_value(data, 'missing') is None\nassert find_value([], 'x') is None\n",
+    "solution": "def _visit_dict(data, target_key):\n    for key, value in data.items():\n        if key == target_key: return value\n        result = find_value(value, target_key)\n        if result is not None: return result\n    return None\ndef _visit_list(data, target_key):\n    for item in data:\n        result = find_value(item, target_key)\n        if result is not None: return result\n    return None\n_VISITORS = {dict: _visit_dict, list: _visit_list}\ndef find_value(data, target_key):\n    visitor = _VISITORS.get(type(data))\n    return visitor(data, target_key) if visitor else None\n",
+    "hints": [
+      "Map type to a visitor function.",
+      "Each visitor handles one container type."
+    ]
+  },
+  {
+    "id": "refactor_003",
+    "task_type": "refactoring",
+    "difficulty": "easy",
+    "description": "Three functions read files with identical open/read/close boilerplate.\nORIGINAL:\n```python\ndef read_config(path):\n    f = open(path)\n    data = f.read()\n    f.close()\n    return parse_config(data)\ndef read_log(path):\n    f = open(path)\n    data = f.read()\n    f.close()\n    return parse_log(data)\ndef read_csv(path):\n    f = open(path)\n    data = f.read()\n    f.close()\n    return parse_csv(data)\n```\nExtract a helper and use it in all three functions.\n",
+    "starter_code": "",
+    "test_code": "import tempfile, os\ndef parse_config(d): return {'key': d.strip()}\ndef parse_log(d): return [l.strip() for l in d.splitlines()]\ndef parse_csv(d): return d.split(',')\nwith tempfile.NamedTemporaryFile(mode='w', suffix='.txt', delete=False) as f:\n    f.write('hello')\n    tmppath = f.name\nassert read_config(tmppath) == {'key': 'hello'}\nassert read_log(tmppath) == ['hello']\nassert read_csv(tmppath) == ['hello']\nos.unlink(tmppath)\n",
+    "solution": "def _read_file(path):\n    with open(path) as f:\n        return f.read()\ndef read_config(path):\n    return parse_config(_read_file(path))\ndef read_log(path):\n    return parse_log(_read_file(path))\ndef read_csv(path):\n    return parse_csv(_read_file(path))\n",
+    "hints": [
+      "Create a _read_file helper that opens, reads, and returns.",
+      "Use a with-statement for proper resource management."
+    ]
+  },
+  {
+    "id": "refactor_056",
+    "task_type": "refactoring",
+    "difficulty": "hard",
+    "description": "Evaluate simple math expressions from tokens.\nORIGINAL:\n```python\ndef evaluate(tokens):\n    stack = []\n    for token in tokens:\n        if token in ('+', '-', '*', '/'):\n            b, a = stack.pop(), stack.pop()\n            if token == '+': stack.append(a + b)\n            elif token == '-': stack.append(a - b)\n            elif token == '*': stack.append(a * b)\n            elif token == '/': stack.append(a / b)\n        else: stack.append(float(token))\n    return stack[0]\n```\nRefactor using a dispatch dict.\n",
+    "starter_code": "",
+    "test_code": "assert evaluate([3, 4, '+']) == 7.0\nassert evaluate([5, 3, '-']) == 2.0\nassert evaluate([2, 6, '*']) == 12.0\nassert evaluate([10, 2, '/']) == 5.0\nassert evaluate([1, 2, '+', 3, '*']) == 9.0\n",
+    "solution": "def evaluate(tokens):\n    ops = {\n        '+': lambda a, b: a + b, '-': lambda a, b: a - b,\n        '*': lambda a, b: a * b, '/': lambda a, b: a / b,\n    }\n    stack = []\n    for token in tokens:\n        if token in ops:\n            b, a = stack.pop(), stack.pop()\n            stack.append(ops[token](a, b))\n        else:\n            stack.append(float(token))\n    return stack[0]\n",
+    "hints": [
+      "Define a dispatch dict mapping operator to lambda.",
+      "Look up the operator and apply it."
+    ]
+  },
+  {
+    "id": "sec_045",
+    "task_type": "security",
+    "difficulty": "hard",
+    "description": "# Key Derivation Function\n\nA system derives encryption keys using a simple hash, which is too fast for password-based key derivation.\n\n```python\nimport hashlib\n\ndef derive_key(password, salt):\n    return hashlib.sha256((password + salt).encode()).digest()\n```\n\nImplement proper key derivation using PBKDF2 with high iteration count.",
+    "starter_code": "def derive_key(password, salt, iterations=100000):\n    pass",
+    "test_code": "def test():\n    key1 = derive_key(\"password\", \"salt123\")\n    key2 = derive_key(\"password\", \"salt123\")\n    assert key1 == key2, \"Same inputs should produce same key\"\n    assert len(key1) == 32, \"Key should be 32 bytes\"\n    key3 = derive_key(\"password\", \"different_salt\")\n    assert key1 != key3, \"Different salt should produce different key\"\n    key4 = derive_key(\"different_password\", \"salt123\")\n    assert key1 != key4\n\ntest()",
+    "solution": "import hashlib\n\ndef derive_key(password, salt, iterations=100000):\n    if isinstance(password, str):\n        password = password.encode()\n    if isinstance(salt, str):\n        salt = salt.encode()\n    return hashlib.pbkdf2_hmac('sha256', password, salt, iterations, dklen=32)",
+    "hints": [
+      "Use hashlib.pbkdf2_hmac with sha256, at least 100000 iterations, dklen=32."
+    ]
+  },
+  {
+    "id": "sec_013",
+    "task_type": "security",
+    "difficulty": "medium",
+    "description": "# Pickle Safety\n\nA function unpickles data from an untrusted source, which can execute arbitrary code.\n\n```python\nimport pickle\n\ndef load_data(data_bytes):\n    return pickle.loads(data_bytes)\n```\n\nRewrite to use JSON instead. If the data isn't valid JSON, raise a clear error.",
+    "starter_code": "def load_data(data_bytes):\n    pass",
+    "test_code": "def test():\n    import json\n    data = json.dumps({\"key\": \"value\", \"nums\": [1, 2, 3]}).encode()\n    result = load_data(data)\n    assert result == {\"key\": \"value\", \"nums\": [1, 2, 3]}\n    result2 = load_data('{\"a\": 1}')\n    assert result2 == {\"a\": 1}\n    try:\n        load_data(b\"not json\")\n        assert False, \"Should raise ValueError\"\n    except ValueError:\n        pass\n    import pickle\n    try:\n        load_data(pickle.dumps({\"evil\": True}))\n    except (ValueError, Exception):\n        pass\n\ntest()",
+    "solution": "import json\n\ndef load_data(data_bytes):\n    if isinstance(data_bytes, bytes):\n        data_str = data_bytes.decode('utf-8')\n    else:\n        data_str = data_bytes\n    try:\n        return json.loads(data_str)\n    except json.JSONDecodeError as e:\n        raise ValueError(f\"Invalid data: {e}\")",
+    "hints": [
+      "Decode bytes to str, then use json.loads. Raise ValueError on JSONDecodeError."
+    ]
+  },
+  {
+    "id": "sec_009",
+    "task_type": "security",
+    "difficulty": "easy",
+    "description": "# XSS Prevention\n\nA function generates HTML from user input without escaping, allowing cross-site scripting.\n\n```python\ndef render_comment(username, text):\n    return f\"<div><b>{username}</b>: {text}</b></div>\"\n```\n\nRewrite to properly escape HTML entities.",
+    "starter_code": "def render_comment(username, text):\n    pass",
+    "test_code": "def test():\n    out = render_comment(\"alice\", \"Hello!\")\n    assert out == \"<div><b>alice</b>: Hello!</div>\"\n    out = render_comment(\"<script>alert('xss')</script>\", \"text\")\n    assert \"<script>\" not in out\n    assert \"&lt;script&gt;\" in out\n    out = render_comment(\"user\", \"<img src=x onerror=alert(1)>\")\n    assert \"<img\" not in out\n    assert \"&lt;img\" in out\n\ntest()",
+    "solution": "import html\n\ndef render_comment(username, text):\n    safe_user = html.escape(username)\n    safe_text = html.escape(text)\n    return '<div><b>' + safe_user + '</b>: ' + safe_text + '</div>'",
+    "hints": [
+      "Use html.escape on all user-supplied strings before embedding in HTML."
+    ]
+  },
+  {
+    "id": "sec_036",
+    "task_type": "security",
+    "difficulty": "hard",
+    "description": "# Server-Side Request Forgery (SSRF) Prevention\n\nA webhook handler fetches user-provided URLs. Prevent SSRF by blocking internal IPs and requiring HTTPS.\n\n```python\ndef fetch_webhook(url):\n    import urllib.request\n    return urllib.request.urlopen(url).read()\n```\n\nImplement: validate scheme (https only), resolve DNS, block private/loopback IPs, set timeout.",
+    "starter_code": "def fetch_webhook(url):\n    pass",
+    "test_code": "def test():\n    assert _is_safe_ip(\"example.com\") is True or _is_safe_ip(\"example.com\") is False\n    assert _is_safe_ip(\"localhost\") is False\n    assert _is_safe_ip(\"127.0.0.1\") is False\n    assert _is_safe_ip(\"192.168.1.1\") is False\n    assert _is_safe_ip(\"10.0.0.1\") is False\n    try:\n        fetch_webhook(\"http://example.com\")\n        assert False, \"HTTP should be blocked\"\n    except ValueError:\n        pass\n    try:\n        fetch_webhook(\"file:///etc/passwd\")\n        assert False, \"file:// should be blocked\"\n    except ValueError:\n        pass\n\ntest()",
+    "solution": "import urllib.request\nimport socket\nimport ipaddress\nfrom urllib.parse import urlparse\n\ndef _is_safe_ip(hostname):\n    try:\n        ips = socket.getaddrinfo(hostname, None)\n        for _, _, _, _, sockaddr in ips:\n            ip = ipaddress.ip_address(sockaddr[0])\n            if ip.is_private or ip.is_loopback or ip.is_reserved or ip.is_link_local:\n                return False\n        return True\n    except (socket.gaierror, ValueError):\n        return False\n\ndef fetch_webhook(url):\n    parsed = urlparse(url)\n    if parsed.scheme != 'https':\n        raise ValueError(\"Only HTTPS URLs are allowed\")\n    hostname = parsed.hostname\n    if not hostname:\n        raise ValueError(\"No hostname\")\n    if not _is_safe_ip(hostname):\n        raise ValueError(f\"Blocked internal IP: {hostname}\")\n    return urllib.request.urlopen(url, timeout=10).read()",
+    "hints": [
+      "Resolve DNS with getaddrinfo, check each IP with ipaddress module, only allow https scheme."
+    ]
+  },
+  {
+    "id": "sec_019",
+    "task_type": "security",
+    "difficulty": "medium",
+    "description": "# File Upload Validation\n\nA function processes uploaded files without checking file type or size.\n\n```python\ndef save_upload(filename, data, upload_dir):\n    import os\n    filepath = os.path.join(upload_dir, filename)\n    with open(filepath, 'wb') as f:\n        f.write(data)\n    return filepath\n```\n\nValidate: max 5MB, only .txt/.csv/.json extensions, no path traversal in filename.",
+    "starter_code": "def save_upload(filename, data, upload_dir):\n    pass",
+    "test_code": "def test():\n    import os, tempfile\n    with tempfile.TemporaryDirectory() as d:\n        p = save_upload(\"data.csv\", b\"a,b,c\", d)\n        assert os.path.exists(p)\n        try:\n            save_upload(\"big.txt\", b'x' * (5*1024*1024+1), d)\n            assert False, \"Should reject oversized file\"\n        except ValueError:\n            pass\n        try:\n            save_upload(\"evil.exe\", b\"malware\", d)\n            assert False, \"Should reject .exe\"\n        except ValueError:\n            pass\n        try:\n            save_upload(\"../../etc/passwd\", b\"x\", d)\n            assert False, \"Should reject traversal\"\n        except ValueError:\n            pass\n\ntest()",
+    "solution": "import os\n\nMAX_SIZE = 5 * 1024 * 1024\nALLOWED_EXTENSIONS = {'.txt', '.csv', '.json'}\n\ndef save_upload(filename, data, upload_dir):\n    if len(data) > MAX_SIZE:\n        raise ValueError(\"File too large\")\n    ext = os.path.splitext(filename)[1].lower()\n    if ext not in ALLOWED_EXTENSIONS:\n        raise ValueError(f\"File type not allowed: {ext}\")\n    safe_name = os.path.basename(filename)\n    if safe_name != filename or '/' in filename or '\\\\' in filename:\n        raise ValueError(\"Invalid filename\")\n    filepath = os.path.join(upload_dir, safe_name)\n    with open(filepath, 'wb') as f:\n        f.write(data)\n    return filepath",
+    "hints": [
+      "Check file size, validate extension against allowlist, use os.path.basename to strip paths."
+    ]
+  },
+  {
+    "id": "sec_026",
+    "task_type": "security",
+    "difficulty": "medium",
+    "description": "# Secure Cookie Settings\n\nA function sets cookies without security flags.\n\n```python\ndef set_session_cookie(response, value):\n    response.set_cookie('session', value)\n```\n\nAdd HttpOnly, Secure, and SameSite flags. Use a short max-age.",
+    "starter_code": "def set_session_cookie(response, value):\n    pass",
+    "test_code": "class FakeResponse:\n    def __init__(self):\n        self.cookies = {}\n    def set_cookie(self, key, value, **kwargs):\n        self.cookies[key] = {'value': value, **kwargs}\n\ndef test():\n    resp = FakeResponse()\n    set_session_cookie(resp, 'abc123')\n    c = resp.cookies['session']\n    assert c['httponly'] is True\n    assert c['secure'] is True\n    assert c['samesite'] == 'Strict'\n    assert c['max_age'] == 3600\n\ntest()",
+    "solution": "def set_session_cookie(response, value):\n    response.set_cookie(\n        'session', value,\n        httponly=True,\n        secure=True,\n        samesite='Strict',\n        max_age=3600,\n    )",
+    "hints": [
+      "Pass httponly=True, secure=True, samesite='Strict', and max_age to set_cookie."
+    ]
+  },
+  {
+    "id": "sec_021",
+    "task_type": "security",
+    "difficulty": "medium",
+    "description": "# Secure Random Number Generation\n\nA function generates a 6-digit OTP using `random.randint`, which is predictable.\n\n```python\nimport random\n\ndef generate_otp():\n    return str(random.randint(100000, 999999))\n```\n\nRewrite using the `secrets` module.",
+    "starter_code": "def generate_otp():\n    pass",
+    "test_code": "def test():\n    otp = generate_otp()\n    assert len(otp) == 6\n    assert otp.isdigit()\n    assert int(otp) >= 100000\n    assert int(otp) <= 999999\n    otps = {generate_otp() for _ in range(100)}\n    assert len(otps) > 50, \"OTP should have good entropy\"\n\ntest()",
+    "solution": "import secrets\n\ndef generate_otp():\n    return str(secrets.randbelow(900000) + 100000)",
+    "hints": [
+      "Use secrets.randbelow to generate a cryptographically secure random number."
+    ]
+  },
+  {
+    "id": "sec_027",
+    "task_type": "security",
+    "difficulty": "medium",
+    "description": "# Input Sanitization for Markdown\n\nA function converts user-provided Markdown to HTML but allows raw HTML injection.\n\n```python\ndef render_markdown(text):\n    import markdown\n    return markdown.markdown(text)\n```\n\nStrip all HTML tags before converting to prevent XSS.",
+    "starter_code": "def render_markdown(text):\n    pass",
+    "test_code": "def test():\n    result = render_markdown('**bold**')\n    assert '<strong>bold</strong>' in result\n    result = render_markdown('*italic*')\n    assert '<em>italic</em>' in result\n    result2 = render_markdown('<script>alert(\"xss\")</script>')\n    assert '<script>' not in result2\n    result3 = render_markdown('<img src=x onerror=alert(1)>')\n    assert '<img' not in result3\n\ntest()",
+    "solution": "import re\n\ndef render_markdown(text):\n    clean = re.sub(r'<[^>]+>', '', text)\n    result = ''\n    for line in clean.split('\\n'):\n        if line.startswith('**') and line.endswith('**'):\n            result += f'<strong>{line[2:-2]}</strong>\\n'\n        elif line.startswith('*') and line.endswith('*') and not line.startswith('**'):\n            result += f'<em>{line[1:-1]}</em>\\n'\n        else:\n            result += f'<p>{line}</p>\\n' if line.strip() else ''\n    return result.strip()",
+    "hints": [
+      "Use re.sub to strip HTML tags before markdown conversion."
+    ]
+  },
+  {
+    "id": "test_001",
+    "task_type": "testing",
+    "difficulty": "easy",
+    "description": "Write pytest tests for the following function that adds two numbers:\n\n```python\ndef add(a, b):\n    return a + b\n```\n\nWrite at least three test cases covering positive numbers, negative numbers, and zero.",
+    "starter_code": "",
+    "test_code": "import ast, re\n\ndef check(solution):\n    tree = ast.parse(solution)\n    func_defs = [n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef) and n.name.startswith('test_')]\n    assert len(func_defs) >= 3, f\"Expected at least 3 test functions, got {len(func_defs)}\"\n    assert 'add(' in solution, \"Solution must call add()\"\n    assert 'assert' in solution, \"Solution must use assert statements\"\n",
+    "solution": "def test_add_positive():\n    assert add(2, 3) == 5\n\ndef test_add_negative():\n    assert add(-1, -1) == -2\n\ndef test_add_zero():\n    assert add(0, 0) == 0\n",
+    "hints": [
+      "Use assert to check return values",
+      "Cover positive, negative, and zero cases"
+    ]
+  },
+  {
+    "id": "test_062",
+    "task_type": "testing",
+    "difficulty": "hard",
+    "description": "Write tests for the `ImmutableMap` class:\n\n```python\nclass ImmutableMap:\n    def __init__(self, data=None):\n        self._data = dict(data) if data else {}\n    def __getitem__(self, key):\n        return self._data[key]\n    def __contains__(self, key):\n        return key in self._data\n    def set(self, key, value):\n        new_data = dict(self._data)\n        new_data[key] = value\n        return ImmutableMap(new_data)\n    def remove(self, key):\n        new_data = {k: v for k, v in self._data.items() if k != key}\n        return ImmutableMap(new_data)\n    def items(self):\n        return list(self._data.items())\n    def __len__(self):\n        return len(self._data)\n```\n\nTest immutability (set/remove return new instances), access, and len.",
+    "starter_code": "",
+    "test_code": "import ast\n\ndef check(solution):\n    tree = ast.parse(solution)\n    func_defs = [n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef) and n.name.startswith('test_')]\n    assert len(func_defs) >= 4, f\"Expected at least 4 test functions, got {len(func_defs)}\"\n    assert 'ImmutableMap(' in solution, \"Solution must instantiate ImmutableMap\"\n",
+    "solution": "def test_get_item():\n    m = ImmutableMap({\"a\": 1, \"b\": 2})\n    assert m[\"a\"] == 1\n\ndef test_set_returns_new():\n    m1 = ImmutableMap({\"a\": 1})\n    m2 = m1.set(\"b\", 2)\n    assert \"b\" in m2\n    assert \"b\" not in m1\n    assert m1 is not m2\n\ndef test_remove_returns_new():\n    m1 = ImmutableMap({\"a\": 1, \"b\": 2})\n    m2 = m1.remove(\"a\")\n    assert \"a\" not in m2\n    assert \"a\" in m1\n\ndef test_len():\n    m = ImmutableMap({\"x\": 1, \"y\": 2, \"z\": 3})\n    assert len(m) == 3\n",
+    "hints": [
+      "Use `is not` to verify new instances are created",
+      "Test original map is unchanged after set/remove"
+    ]
+  },
+  {
+    "id": "test_042",
+    "task_type": "testing",
+    "difficulty": "medium",
+    "description": "Write tests for the `MonitoredFunction` wrapper:\n\n```python\nimport time\n\ndef monitored(func):\n    def wrapper(*args, **kwargs):\n        start = time.time()\n        try:\n            result = func(*args, **kwargs)\n            wrapper.last_result = result\n            wrapper.last_duration = time.time() - start\n            wrapper.call_count += 1\n            return result\n        except Exception as e:\n            wrapper.last_error = e\n            wrapper.error_count += 1\n            raise\n    wrapper.call_count = 0\n    wrapper.error_count = 0\n    wrapper.last_result = None\n    wrapper.last_error = None\n    wrapper.last_duration = 0.0\n    return wrapper\n```\n\nTest call counting, result tracking, duration measurement, and error tracking.",
+    "starter_code": "",
+    "test_code": "import ast\n\ndef check(solution):\n    tree = ast.parse(solution)\n    func_defs = [n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef) and n.name.startswith('test_')]\n    assert len(func_defs) >= 3, f\"Expected at least 3 test functions, got {len(func_defs)}\"\n    assert '@monitored' in solution or 'monitored(' in solution, \"Solution must use the monitored decorator\"\n    assert 'call_count' in solution, \"Solution must check call_count\"\n",
+    "solution": "import pytest\nimport time\n\ndef monitored(func):\n    def wrapper(*args, **kwargs):\n        start = time.time()\n        try:\n            result = func(*args, **kwargs)\n            wrapper.last_result = result\n            wrapper.last_duration = time.time() - start\n            wrapper.call_count += 1\n            return result\n        except Exception as e:\n            wrapper.last_error = e\n            wrapper.error_count += 1\n            raise\n    wrapper.call_count = 0\n    wrapper.error_count = 0\n    wrapper.last_result = None\n    wrapper.last_error = None\n    wrapper.last_duration = 0.0\n    return wrapper\n\n@monitored\ndef add(a, b):\n    return a + b\n\n@monitored\ndef fail():\n    raise ValueError(\"oops\")\n\ndef test_call_count():\n    add(1, 2)\n    add(3, 4)\n    assert add.call_count == 2\n\ndef test_last_result():\n    add(10, 20)\n    assert add.last_result == 30\n\ndef test_error_tracking():\n    with pytest.raises(ValueError):\n        fail()\n    assert fail.error_count == 1\n    assert isinstance(fail.last_error, ValueError)\n",
+    "hints": [
+      "Test that call_count increments on each call",
+      "Test error_count increments on exception"
+    ]
+  },
+  {
+    "id": "test_067",
+    "task_type": "testing",
+    "difficulty": "expert",
+    "description": "Write tests for the `EventStore` that stores and replays events with snapshot support:\n\n```python\nimport time\n\nclass EventStore:\n    def __init__(self):\n        self._events = []\n        self._snapshots = []\n    def append(self, event_type, data):\n        event = {\n            \"id\": len(self._events) + 1,\n            \"type\": event_type,\n            \"data\": data,\n            \"timestamp\": time.time()\n        }\n        self._events.append(event)\n        return event\n    def get_events(self, after_id=0):\n        return [e for e in self._events if e[\"id\"] > after_id]\n    def snapshot(self, state, version):\n        self._snapshots.append({\"state\": state, \"version\": version})\n    def get_latest_snapshot(self):\n        return self._snapshots[-1] if self._snapshots else None\n    def rebuild(self, handler):\n        snapshot = self.get_latest_snapshot()\n        state = snapshot[\"state\"] if snapshot else {}\n        start_version = snapshot[\"version\"] if snapshot else 0\n        for event in self.get_events(after_id=start_version):\n            state = handler(state, event)\n        return state\n```\n\nTest event appending, querying by ID, snapshots, and rebuild with handler.",
+    "starter_code": "",
+    "test_code": "import ast\n\ndef check(solution):\n    tree = ast.parse(solution)\n    func_defs = [n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef) and n.name.startswith('test_')]\n    assert len(func_defs) >= 4, f\"Expected at least 4 test functions, got {len(func_defs)}\"\n    assert 'EventStore(' in solution, \"Solution must instantiate EventStore\"\n    assert 'rebuild' in solution, \"Solution must test rebuild()\"\n",
+    "solution": "def test_append_and_query():\n    store = EventStore()\n    e1 = store.append(\"created\", {\"name\": \"A\"})\n    e2 = store.append(\"updated\", {\"name\": \"B\"})\n    assert len(store.get_events()) == 2\n    assert store.get_events(after_id=1) == [e2]\n\ndef test_snapshot():\n    store = EventStore()\n    store.snapshot({\"count\": 5}, version=3)\n    snap = store.get_latest_snapshot()\n    assert snap[\"state\"] == {\"count\": 5}\n    assert snap[\"version\"] == 3\n\ndef test_rebuild_with_handler():\n    store = EventStore()\n    store.append(\"add\", 10)\n    store.append(\"add\", 20)\n\n    def handler(state, event):\n        if event[\"type\"] == \"add\":\n            return {\"total\": state.get(\"total\", 0) + event[\"data\"]}\n        return state\n\n    result = store.rebuild(handler)\n    assert result == {\"total\": 30}\n\ndef test_rebuild_from_snapshot():\n    store = EventStore()\n    store.snapshot({\"total\": 10}, version=1)\n    store.append(\"add\", 5)\n\n    def handler(state, event):\n        return {\"total\": state.get(\"total\", 0) + event[\"data\"]}\n\n    result = store.rebuild(handler)\n    assert result == {\"total\": 15}\n",
+    "hints": [
+      "Test rebuild starting from a snapshot",
+      "Verify event IDs are sequential"
+    ]
+  },
+  {
+    "id": "test_016",
+    "task_type": "testing",
+    "difficulty": "medium",
+    "description": "Write tests using `unittest.mock.patch` for this function that calls an external API:\n\n```python\nimport requests\n\ndef get_user_data(user_id):\n    response = requests.get(f\"https://api.example.com/users/{user_id}\")\n    response.raise_for_status()\n    return response.json()\n```\n\nMock `requests.get` to return fake data and verify correct URL construction.",
+    "starter_code": "",
+    "test_code": "import ast\n\ndef check(solution):\n    tree = ast.parse(solution)\n    func_defs = [n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef) and n.name.startswith('test_')]\n    assert len(func_defs) >= 2, f\"Expected at least 2 test functions, got {len(func_defs)}\"\n    assert 'patch' in solution, \"Solution must use mock.patch\"\n    assert 'requests' in solution, \"Solution must reference requests\"\n    assert 'get_user_data(' in solution, \"Solution must call get_user_data()\"\n",
+    "solution": "from unittest.mock import patch, MagicMock\n\n@patch('requests.get')\ndef test_get_user_data(mock_get):\n    mock_response = MagicMock()\n    mock_response.json.return_value = {\"id\": 1, \"name\": \"Alice\"}\n    mock_response.raise_for_status.return_value = None\n    mock_get.return_value = mock_response\n\n    result = get_user_data(1)\n    assert result == {\"id\": 1, \"name\": \"Alice\"}\n    mock_get.assert_called_once_with(\"https://api.example.com/users/1\")\n\n@patch('requests.get')\ndef test_get_user_data_error(mock_get):\n    mock_response = MagicMock()\n    mock_response.raise_for_status.side_effect = Exception(\"404 Not Found\")\n    mock_get.return_value = mock_response\n\n    with pytest.raises(Exception):\n        get_user_data(999)\n",
+    "hints": [
+      "Use @patch decorator to mock requests.get",
+      "Verify the constructed URL"
+    ]
+  },
+  {
+    "id": "test_026",
+    "task_type": "testing",
+    "difficulty": "medium",
+    "description": "Write tests for the `LRUCache` class:\n\n```python\nclass LRUCache:\n    def __init__(self, capacity):\n        self.capacity = capacity\n        self._cache = {}\n        self._order = []\n    def get(self, key):\n        if key in self._cache:\n            self._order.remove(key)\n            self._order.append(key)\n            return self._cache[key]\n        return -1\n    def put(self, key, value):\n        if key in self._cache:\n            self._order.remove(key)\n        elif len(self._cache) >= self.capacity:\n            oldest = self._order.pop(0)\n            del self._cache[oldest]\n        self._cache[key] = value\n        self._order.append(key)\n```\n\nTest get/put, capacity eviction, and access order updates.",
+    "starter_code": "",
+    "test_code": "import ast\n\ndef check(solution):\n    tree = ast.parse(solution)\n    func_defs = [n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef) and n.name.startswith('test_')]\n    assert len(func_defs) >= 3, f\"Expected at least 3 test functions, got {len(func_defs)}\"\n    assert 'LRUCache(' in solution, \"Solution must instantiate LRUCache\"\n",
+    "solution": "def test_lru_get_put():\n    cache = LRUCache(2)\n    cache.put(\"a\", 1)\n    assert cache.get(\"a\") == 1\n\ndef test_lru_eviction():\n    cache = LRUCache(2)\n    cache.put(\"a\", 1)\n    cache.put(\"b\", 2)\n    cache.put(\"c\", 3)\n    assert cache.get(\"a\") == -1\n    assert cache.get(\"c\") == 3\n\ndef test_lru_access_updates_order():\n    cache = LRUCache(2)\n    cache.put(\"a\", 1)\n    cache.put(\"b\", 2)\n    cache.get(\"a\")\n    cache.put(\"c\", 3)\n    assert cache.get(\"a\") == 1\n    assert cache.get(\"b\") == -1\n",
+    "hints": [
+      "Test that accessing an item prevents its eviction"
+    ]
+  },
+  {
+    "id": "test_069",
+    "task_type": "testing",
+    "difficulty": "expert",
+    "description": "Write tests for the `PluginManager` that loads and executes plugins:\n\n```python\nimport importlib\nimport sys\nfrom unittest.mock import MagicMock\n\nclass PluginManager:\n    def __init__(self):\n        self._plugins = {}\n        self._hooks = {}\n    def register(self, name, plugin):\n        self._plugins[name] = plugin\n        for hook_name in getattr(plugin, \"hooks\", []):\n            self._hooks.setdefault(hook_name, []).append(plugin)\n    def unregister(self, name):\n        plugin = self._plugins.pop(name, None)\n        if plugin:\n            for hook_name in getattr(plugin, \"hooks\", []):\n                if hook_name in self._hooks:\n                    self._hooks[hook_name] = [p for p in self._hooks[hook_name] if p != plugin]\n    def get_hook(self, hook_name):\n        return self._hooks.get(hook_name, [])\n    def execute_hook(self, hook_name, *args, **kwargs):\n        results = []\n        for plugin in self.get_hook(hook_name):\n            method = getattr(plugin, hook_name, None)\n            if method:\n                results.append(method(*args, **kwargs))\n        return results\n```\n\nTest plugin registration, hook discovery, execution, and unregistration.",
+    "starter_code": "",
+    "test_code": "import ast\n\ndef check(solution):\n    tree = ast.parse(solution)\n    func_defs = [n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef) and n.name.startswith('test_')]\n    assert len(func_defs) >= 4, f\"Expected at least 4 test functions, got {len(func_defs)}\"\n    assert 'PluginManager(' in solution, \"Solution must instantiate PluginManager\"\n    assert 'register' in solution, \"Solution must test register\"\n    assert 'execute_hook' in solution, \"Solution must test execute_hook\"\n",
+    "solution": "class MyPlugin:\n    hooks = [\"on_start\", \"on_stop\"]\n    def on_start(self):\n        return \"started\"\n    def on_stop(self):\n        return \"stopped\"\n\nclass AnotherPlugin:\n    hooks = [\"on_start\"]\n    def on_start(self):\n        return \"another started\"\n\ndef test_register_and_hook():\n    pm = PluginManager()\n    pm.register(\"my\", MyPlugin())\n    assert len(pm.get_hook(\"on_start\")) == 1\n\ndef test_execute_hook():\n    pm = PluginManager()\n    pm.register(\"my\", MyPlugin())\n    results = pm.execute_hook(\"on_start\")\n    assert results == [\"started\"]\n\ndef test_multiple_plugins_same_hook():\n    pm = PluginManager()\n    pm.register(\"a\", MyPlugin())\n    pm.register(\"b\", AnotherPlugin())\n    results = pm.execute_hook(\"on_start\")\n    assert len(results) == 2\n\ndef test_unregister():\n    pm = PluginManager()\n    pm.register(\"my\", MyPlugin())\n    pm.unregister(\"my\")\n    assert pm.get_hook(\"on_start\") == []\n",
+    "hints": [
+      "Test that unregister cleans up both plugins and hooks",
+      "Verify execute_hook returns results from all registered plugins"
+    ]
+  },
+  {
+    "id": "test_064",
+    "task_type": "testing",
+    "difficulty": "hard",
+    "description": "Write tests for the `Graph` class with BFS and DFS:\n\n```python\nfrom collections import deque\n\nclass Graph:\n    def __init__(self):\n        self._adj = {}\n    def add_edge(self, u, v):\n        self._adj.setdefault(u, []).append(v)\n        self._adj.setdefault(v, []).append(u)\n    def bfs(self, start):\n        visited = set()\n        queue = deque([start])\n        order = []\n        while queue:\n            node = queue.popleft()\n            if node not in visited:\n                visited.add(node)\n                order.append(node)\n                for neighbor in self._adj.get(node, []):\n                    if neighbor not in visited:\n                        queue.append(neighbor)\n        return order\n    def dfs(self, start):\n        visited = set()\n        order = []\n        def _dfs(node):\n            if node in visited:\n                return\n            visited.add(node)\n            order.append(node)\n            for neighbor in self._adj.get(node, []):\n                _dfs(neighbor)\n        _dfs(start)\n        return order\n    def connected(self, u, v):\n        return v in self.bfs(u)\n```\n\nTest BFS/DFS traversal order, connectivity, and disconnected graphs.",
+    "starter_code": "",
+    "test_code": "import ast\n\ndef check(solution):\n    tree = ast.parse(solution)\n    func_defs = [n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef) and n.name.startswith('test_')]\n    assert len(func_defs) >= 4, f\"Expected at least 4 test functions, got {len(func_defs)}\"\n    assert 'Graph(' in solution, \"Solution must instantiate Graph\"\n    assert 'bfs' in solution, \"Solution must test bfs\"\n    assert 'dfs' in solution, \"Solution must test dfs\"\n",
+    "solution": "def test_bfs_linear():\n    g = Graph()\n    g.add_edge(1, 2)\n    g.add_edge(2, 3)\n    order = g.bfs(1)\n    assert order == [1, 2, 3]\n\ndef test_dfs_linear():\n    g = Graph()\n    g.add_edge(1, 2)\n    g.add_edge(2, 3)\n    order = g.dfs(1)\n    assert order[0] == 1\n    assert set(order) == {1, 2, 3}\n\ndef test_connected():\n    g = Graph()\n    g.add_edge(\"a\", \"b\")\n    assert g.connected(\"a\", \"b\") is True\n\ndef test_disconnected():\n    g = Graph()\n    g.add_edge(\"a\", \"b\")\n    g.add_edge(\"c\", \"d\")\n    assert g.connected(\"a\", \"c\") is False\n",
+    "hints": [
+      "For BFS, nodes at distance 1 come before distance 2",
+      "DFS can vary but must visit all reachable nodes"
+    ]
+  },
+  {
+    "id": "test_045",
+    "task_type": "testing",
+    "difficulty": "medium",
+    "description": "Write tests for the `Semaphore` class:\n\n```python\nimport threading\n\nclass Semaphore:\n    def __init__(self, max_permits):\n        self._max = max_permits\n        self._permits = max_permits\n        self._lock = threading.Lock()\n    def acquire(self):\n        with self._lock:\n            if self._permits > 0:\n                self._permits -= 1\n                return True\n            return False\n    def release(self):\n        with self._lock:\n            if self._permits < self._max:\n                self._permits += 1\n    @property\n    def available(self):\n        return self._permits\n```\n\nTest acquire, release, max permits, and blocking behavior.",
+    "starter_code": "",
+    "test_code": "import ast\n\ndef check(solution):\n    tree = ast.parse(solution)\n    func_defs = [n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef) and n.name.startswith('test_')]\n    assert len(func_defs) >= 3, f\"Expected at least 3 test functions, got {len(func_defs)}\"\n    assert 'Semaphore(' in solution, \"Solution must instantiate Semaphore\"\n",
+    "solution": "def test_acquire():\n    sem = Semaphore(2)\n    assert sem.acquire() is True\n    assert sem.available == 1\n\ndef test_acquire_all():\n    sem = Semaphore(1)\n    assert sem.acquire() is True\n    assert sem.acquire() is False\n\ndef test_release():\n    sem = Semaphore(1)\n    sem.acquire()\n    sem.release()\n    assert sem.available == 1\n\ndef test_release_no_exceed():\n    sem = Semaphore(2)\n    sem.release()\n    assert sem.available == 2\n",
+    "hints": [
+      "Test that acquire returns True/False based on availability"
+    ]
+  },
+  {
+    "id": "test_046",
+    "task_type": "testing",
+    "difficulty": "medium",
+    "description": "Write tests for the `Timer` context manager:\n\n```python\nimport time\n\nclass Timer:\n    def __init__(self):\n        self.elapsed = 0.0\n        self._start = None\n    def __enter__(self):\n        self._start = time.time()\n        return self\n    def __exit__(self, *args):\n        self.elapsed = time.time() - self._start\n```\n\nTest that elapsed time is measured and is non-negative.",
+    "starter_code": "",
+    "test_code": "import ast\n\ndef check(solution):\n    tree = ast.parse(solution)\n    func_defs = [n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef) and n.name.startswith('test_')]\n    assert len(func_defs) >= 2, f\"Expected at least 2 test functions, got {len(func_defs)}\"\n    assert 'Timer(' in solution, \"Solution must instantiate Timer\"\n    assert 'with' in solution, \"Solution must use with statement\"\n",
+    "solution": "import time\n\ndef test_timer_measures_elapsed():\n    with Timer() as t:\n        time.sleep(0.05)\n    assert t.elapsed >= 0.04\n\ndef test_timer_zero_if_no_wait():\n    with Timer() as t:\n        pass\n    assert t.elapsed >= 0\n",
+    "hints": [
+      "Use time.sleep to create measurable elapsed time"
+    ]
+  },
+  {
+    "id": "typing_025",
+    "task_type": "typing",
+    "difficulty": "medium",
+    "description": "Annotate this function to batch a list into chunks of a given size, using a TypeVar.",
+    "starter_code": "from typing import TypeVar, List\nT = TypeVar('T')\n\ndef batch(items, size):\n    return [items[i:i+size] for i in range(0, len(items), size)]",
+    "test_code": "import inspect\ndef check():\n    mod = {}\n    exec(solution, mod)\n    fn = mod['batch']\n    sig = inspect.signature(fn)\n    assert sig.parameters['items'].annotation is not inspect.Parameter.empty, 'items has no annotation'\n    assert sig.parameters['size'].annotation is not inspect.Parameter.empty, 'size has no annotation'\n    assert sig.return_annotation is not inspect.Parameter.empty, 'Missing return type'\n    return True",
+    "solution": "from typing import TypeVar, List\nT = TypeVar('T')\ndef batch(items: List[T], size: int) -> List[List[T]]:\n    return [items[i:i+size] for i in range(0, len(items), size)]",
+    "hints": [
+      "Use TypeVar T for elements, int for size, return List[List[T]]."
+    ]
+  },
+  {
+    "id": "typing_050",
+    "task_type": "typing",
+    "difficulty": "hard",
+    "description": "Write a function with a TypeGuard that narrows a list of objects to a list of integers.",
+    "starter_code": "from typing import TypeGuard, List\n\ndef is_int_list(items):\n    return all(isinstance(x, int) for x in items)",
+    "test_code": "import inspect\ndef check():\n    mod = {}\n    exec(solution, mod)\n    fn = mod['is_int_list']\n    sig = inspect.signature(fn)\n    assert 'TypeGuard' in str(sig.return_annotation) or 'TypeGuard' in solution\n    return True",
+    "solution": "from typing import TypeGuard, List\ndef is_int_list(items: List[object]) -> TypeGuard[List[int]]:\n    return all(isinstance(x, int) for x in items)",
+    "hints": [
+      "Return TypeGuard[List[int]] to narrow the type."
+    ]
+  },
+  {
+    "id": "typing_057",
+    "task_type": "typing",
+    "difficulty": "expert",
+    "description": "Write a Descriptor protocol with typed __get__ and __set__ methods, and a Field class implementing it.",
+    "starter_code": "from typing import Protocol, Any, TypeVar\nT = TypeVar('T')\n\nclass Descriptor(Protocol):\n    pass\n\nclass Field:\n    def __init__(self, name, default=None):\n        self.name = name\n        self.default = default\n    def __get__(self, obj, objtype=None):\n        if obj is None:\n            return self\n        return getattr(obj, f'_{self.name}', self.default)\n    def __set__(self, obj, value):\n        setattr(obj, f'_{self.name}', value)",
+    "test_code": "import inspect\ndef check():\n    mod = {}\n    exec(solution, mod)\n    cls = mod['Field']\n    assert '__get__' in dir(cls)\n    assert '__set__' in dir(cls)\n    return True",
+    "solution": "from typing import Protocol, Any, TypeVar\nT = TypeVar('T')\n\nclass Descriptor(Protocol[T]):\n    def __get__(self, obj: Any, objtype: type) -> T: ...\n    def __set__(self, obj: Any, value: T) -> None: ...\n\nclass Field:\n    def __init__(self, name: str, default: Any = None) -> None:\n        self.name = name\n        self.default = default\n    def __get__(self, obj: Any, objtype: type = None) -> Any:\n        if obj is None:\n            return self\n        return getattr(obj, f'_{self.name}', self.default)\n    def __set__(self, obj: Any, value: Any) -> None:\n        setattr(obj, f'_{self.name}', value)",
+    "hints": [
+      "Define __get__ and __set__ in the Protocol with proper type annotations."
+    ]
+  },
+  {
+    "id": "typing_004",
+    "task_type": "typing",
+    "difficulty": "easy",
+    "description": "Add type annotations to this function that joins a list of strings with a separator.",
+    "starter_code": "def join_words(words, sep):\n    return sep.join(words)",
+    "test_code": "import inspect\ndef check():\n    mod = {}\n    exec(solution, mod)\n    fn = mod['join_words']\n    sig = inspect.signature(fn)\n    assert sig.parameters['words'].annotation is not inspect.Parameter.empty, 'words has no annotation'\n    assert sig.parameters['sep'].annotation is not inspect.Parameter.empty, 'sep has no annotation'\n    assert sig.return_annotation is not inspect.Parameter.empty, 'Missing return type'\n    return True",
+    "solution": "from typing import List\ndef join_words(words: List[str], sep: str) -> str:\n    return sep.join(words)",
+    "hints": [
+      "Use List[str] for the words parameter."
+    ]
+  },
+  {
+    "id": "typing_054",
+    "task_type": "typing",
+    "difficulty": "hard",
+    "description": "Write a function that uses Concatenate to add a context dict parameter to a callable.",
+    "starter_code": "from typing import Callable, TypeVar, ParamSpec, Concatenate\nP = ParamSpec('P')\nR = TypeVar('R')\n\ndef with_context(func):\n    def wrapper(ctx, *args, **kwargs):\n        ctx['calls'] = ctx.get('calls', 0) + 1\n        return func(*args, **kwargs)\n    return wrapper",
+    "test_code": "import inspect\ndef check():\n    mod = {}\n    exec(solution, mod)\n    fn = mod['with_context']\n    sig = inspect.signature(fn)\n    ann = sig.parameters['func'].annotation\n    assert ann is not inspect.Parameter.empty\n    return True",
+    "solution": "from typing import Callable, TypeVar, ParamSpec, Concatenate, Dict, Any\nP = ParamSpec('P')\nR = TypeVar('R')\n\ndef with_context(func: Callable[P, R]) -> Callable[Concatenate[Dict[str, Any], P], R]:\n    def wrapper(ctx: Dict[str, Any], *args: P.args, **kwargs: P.kwargs) -> R:\n        ctx['calls'] = ctx.get('calls', 0) + 1\n        return func(*args, **kwargs)\n    return wrapper",
+    "hints": [
+      "Use Concatenate[Dict[str, Any], P] for the return type."
+    ]
+  },
+  {
+    "id": "typing_030",
+    "task_type": "typing",
+    "difficulty": "medium",
+    "description": "Annotate this function that takes a variable number of integers and returns their sum.",
+    "starter_code": "def sum_all(*args):\n    return sum(args)",
+    "test_code": "import inspect\ndef check():\n    mod = {}\n    exec(solution, mod)\n    fn = mod['sum_all']\n    sig = inspect.signature(fn)\n    assert sig.return_annotation is not inspect.Parameter.empty\n    return True",
+    "solution": "def sum_all(*args: int) -> int:\n    return sum(args)",
+    "hints": [
+      "Use *args: int to accept variable number of integers."
+    ]
+  },
+  {
+    "id": "typing_035",
+    "task_type": "typing",
+    "difficulty": "medium",
+    "description": "Annotate this function with Annotated to add metadata to parameters.",
+    "starter_code": "from typing import Annotated\n\ndef create_user(name, age):\n    return {'name': name, 'age': age}",
+    "test_code": "import inspect\ndef check():\n    mod = {}\n    exec(solution, mod)\n    fn = mod['create_user']\n    sig = inspect.signature(fn)\n    assert sig.parameters['name'].annotation is not inspect.Parameter.empty, 'name has no annotation'\n    assert sig.parameters['age'].annotation is not inspect.Parameter.empty, 'age has no annotation'\n    assert sig.return_annotation is not inspect.Parameter.empty, 'Missing return type'\n    return True",
+    "solution": "from typing import Annotated\ndef create_user(name: Annotated[str, 'non-empty'], age: Annotated[int, 'positive']) -> dict:\n    return {'name': name, 'age': age}",
+    "hints": [
+      "Use Annotated[str, 'non-empty'] for name, Annotated[int, 'positive'] for age."
+    ]
+  },
+  {
+    "id": "typing_022",
+    "task_type": "typing",
+    "difficulty": "medium",
+    "description": "Add proper type annotations to this dataclass with x and y float fields.",
+    "starter_code": "from dataclasses import dataclass\n\n@dataclass\nclass Point:\n    x = 0\n    y = 0",
+    "test_code": "import inspect\ndef check():\n    mod = {}\n    exec(solution, mod)\n    cls = mod['Point']\n    assert hasattr(cls, '__dataclass_fields__'), 'Not a dataclass'\n    hints = cls.__dataclass_fields__\n    assert 'x' in hints\n    assert 'y' in hints\n    return True",
+    "solution": "from dataclasses import dataclass\n\n@dataclass\nclass Point:\n    x: float = 0.0\n    y: float = 0.0",
+    "hints": [
+      "Add type annotations: x: float and y: float."
+    ]
+  },
+  {
+    "id": "typing_055",
+    "task_type": "typing",
+    "difficulty": "hard",
+    "description": "Annotate this function that returns a Callable which itself returns a Callable (curried function).",
+    "starter_code": "def curried_add(a):\n    def inner(b):\n        return a + b\n    return inner",
+    "test_code": "import inspect\ndef check():\n    mod = {}\n    exec(solution, mod)\n    fn = mod['curried_add']\n    sig = inspect.signature(fn)\n    assert sig.parameters['a'].annotation is not inspect.Parameter.empty, 'a has no annotation'\n    assert sig.return_annotation is not inspect.Parameter.empty, 'Missing return type'\n    return True",
+    "solution": "from typing import Callable\ndef curried_add(a: int) -> Callable[[int], int]:\n    def inner(b: int) -> int:\n        return a + b\n    return inner",
+    "hints": [
+      "Return type is Callable[[int], int]."
+    ]
+  }
+]

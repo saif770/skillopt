@@ -1,0 +1,69 @@
+{
+  "total": 700,
+  "train": 525,
+  "val": 105,
+  "test": 70,
+  "categories": {
+    "bug_fixing": 80,
+    "code_review": 50,
+    "concurrency": 40,
+    "documentation": 40,
+    "feature_development": 80,
+    "file_processing": 60,
+    "packaging": 40,
+    "performance": 60,
+    "refactoring": 70,
+    "security": 50,
+    "testing": 70,
+    "typing": 60
+  },
+  "difficulties": {
+    "easy": 145,
+    "medium": 350,
+    "hard": 158,
+    "expert": 47
+  },
+  "train_categories": {
+    "bug_fixing": 60,
+    "code_review": 37,
+    "concurrency": 30,
+    "documentation": 30,
+    "feature_development": 60,
+    "file_processing": 45,
+    "packaging": 30,
+    "performance": 45,
+    "refactoring": 53,
+    "security": 37,
+    "testing": 53,
+    "typing": 45
+  },
+  "val_categories": {
+    "bug_fixing": 12,
+    "code_review": 8,
+    "concurrency": 6,
+    "documentation": 6,
+    "feature_development": 12,
+    "file_processing": 9,
+    "packaging": 6,
+    "performance": 9,
+    "refactoring": 10,
+    "security": 8,
+    "testing": 10,
+    "typing": 9
+  },
+  "test_categories": {
+    "bug_fixing": 8,
+    "code_review": 5,
+    "concurrency": 4,
+    "documentation": 4,
+    "feature_development": 8,
+    "file_processing": 6,
+    "packaging": 4,
+    "performance": 6,
+    "refactoring": 7,
+    "security": 5,
+    "testing": 7,
+    "typing": 6
+  },
+  "overlapping_ids": []
+}

@@ -1,0 +1,835 @@
+[
+  {
+    "id": "bugfix_070",
+    "task_type": "bug_fixing",
+    "difficulty": "hard",
+    "description": "This function implements the Knuth-Morris-Pratt algorithm, but the failure function is wrong:\n\n```python\ndef kmp_search(text, pattern):\n    def compute_failure(pattern):\n        m = len(pattern)\n        failure = [0] * m\n        j = 0\n        for i in range(1, m):\n            while j > 0 and pattern[i] != pattern[j]:\n                j = failure[j-1]\n            if pattern[i] == pattern[j]:\n                j += 1\n            failure[i] = j\n        return failure\n    \n    n, m = len(text), len(pattern)\n    if m == 0:\n        return 0\n    failure = compute_failure(pattern)\n    j = 0\n    for i in range(n):\n        while j > 0 and text[i] != pattern[j]:\n            j = failure[j-1]\n        if text[i] == pattern[j]:\n            j += 1\n        if j == m:\n            return i - m + 1\n    return -1\n```\n\nThe bug is that it should return all occurrences, not just the first. Fix it to return a list of all starting indices.",
+    "starter_code": "",
+    "test_code": "assert kmp_search(\"ABABDABACDABABCABAB\", \"ABABCABAB\") == [10]\nassert kmp_search(\"AAAA\", \"AA\") == [0, 1, 2]\nassert kmp_search(\"ABABABA\", \"ABA\") == [0, 2, 4]\nassert kmp_search(\"hello\", \"xyz\") == []\nassert kmp_search(\"\", \"abc\") == []",
+    "solution": "def kmp_search(text, pattern):\n    def compute_failure(pattern):\n        m = len(pattern)\n        failure = [0] * m\n        j = 0\n        for i in range(1, m):\n            while j > 0 and pattern[i] != pattern[j]:\n                j = failure[j-1]\n            if pattern[i] == pattern[j]:\n                j += 1\n            failure[i] = j\n        return failure\n    \n    n, m = len(text), len(pattern)\n    if m == 0:\n        return []\n    failure = compute_failure(pattern)\n    j = 0\n    result = []\n    for i in range(n):\n        while j > 0 and text[i] != pattern[j]:\n            j = failure[j-1]\n        if text[i] == pattern[j]:\n            j += 1\n        if j == m:\n            result.append(i - m + 1)\n            j = failure[j-1]\n    return result",
+    "hints": [
+      "Collect all matches instead of returning the first one"
+    ]
+  },
+  {
+    "id": "bugfix_014",
+    "task_type": "bug_fixing",
+    "difficulty": "easy",
+    "description": "This function checks if a number is positive, but it treats zero as positive:\n\n```python\ndef is_positive(n):\n    return n >= 0\n```\n\nFix the condition so that only strictly positive numbers return True.",
+    "starter_code": "",
+    "test_code": "assert is_positive(5) == True\nassert is_positive(-5) == False\nassert is_positive(0) == False\nassert is_positive(0.1) == True",
+    "solution": "def is_positive(n):\n    return n > 0",
+    "hints": [
+      "Zero should not be considered positive"
+    ]
+  },
+  {
+    "id": "bugfix_018",
+    "task_type": "bug_fixing",
+    "difficulty": "easy",
+    "description": "This function checks if a string contains only digits, but it fails on empty strings:\n\n```python\ndef is_numeric(s):\n    return s.isdigit()\n```\n\nFix it to return False for empty strings.",
+    "starter_code": "",
+    "test_code": "assert is_numeric(\"12345\") == True\nassert is_numeric(\"12.34\") == False\nassert is_numeric(\"hello\") == False\nassert is_numeric(\"\") == False\nassert is_numeric(\"0\") == True",
+    "solution": "def is_numeric(s):\n    if not s:\n        return False\n    return s.isdigit()",
+    "hints": [
+      "Check for empty string before calling isdigit()"
+    ]
+  },
+  {
+    "id": "bugfix_029",
+    "task_type": "bug_fixing",
+    "difficulty": "medium",
+    "description": "This function returns all prime numbers up to n using the Sieve of Eratosthenes, but it has an indexing bug:\n\n```python\ndef sieve_of_eratosthenes(n):\n    if n < 2:\n        return []\n    is_prime = [True] * n\n    is_prime[0] = is_prime[1] = False\n    for i in range(2, int(n**0.5) + 1):\n        if is_prime[i]:\n            for j in range(i*i, n, i):\n                is_prime[j] = False\n    return [i for i, prime in enumerate(is_prime) if prime]\n```\n\nThe bug is that the list should have n+1 elements to include n itself. Fix it.",
+    "starter_code": "",
+    "test_code": "assert sieve_of_eratosthenes(10) == [2, 3, 5, 7]\nassert sieve_of_eratosthenes(2) == [2]\nassert sieve_of_eratosthenes(1) == []\nassert sieve_of_eratosthenes(20) == [2, 3, 5, 7, 11, 13, 17, 19]\nassert sieve_of_eratosthenes(30) == [2, 3, 5, 7, 11, 13, 17, 19, 23, 29]",
+    "solution": "def sieve_of_eratosthenes(n):\n    if n < 2:\n        return []\n    is_prime = [True] * (n + 1)\n    is_prime[0] = is_prime[1] = False\n    for i in range(2, int(n**0.5) + 1):\n        if is_prime[i]:\n            for j in range(i*i, n + 1, i):\n                is_prime[j] = False\n    return [i for i, prime in enumerate(is_prime) if prime]",
+    "hints": [
+      "The sieve array needs n+1 elements to include n"
+    ]
+  },
+  {
+    "id": "bugfix_032",
+    "task_type": "bug_fixing",
+    "difficulty": "medium",
+    "description": "This function transposes a matrix (list of lists), but it produces incorrect results:\n\n```python\ndef transpose(matrix):\n    return [[row[i] for row in matrix] for i in range(len(matrix[0]))]\n```\n\nThe bug is that it doesn't handle empty matrices. Fix it to return an empty list for empty input.",
+    "starter_code": "",
+    "test_code": "assert transpose([[1, 2, 3], [4, 5, 6]]) == [[1, 4], [2, 5], [3, 6]]\nassert transpose([[1, 2], [3, 4], [5, 6]]) == [[1, 3, 5], [2, 4, 6]]\nassert transpose([]) == []\nassert transpose([[1]]) == [[1]]",
+    "solution": "def transpose(matrix):\n    if not matrix:\n        return []\n    return [[row[i] for row in matrix] for i in range(len(matrix[0]))]",
+    "hints": [
+      "Check for empty matrix before transposing"
+    ]
+  },
+  {
+    "id": "bugfix_036",
+    "task_type": "bug_fixing",
+    "difficulty": "medium",
+    "description": "This function counts the frequency of each character in a string, but it's case-sensitive:\n\n```python\ndef char_frequency(s):\n    freq = {}\n    for char in s:\n        freq[char] = freq.get(char, 0) + 1\n    return freq\n```\n\nFix it to count characters case-insensitively.",
+    "starter_code": "",
+    "test_code": "result = char_frequency(\"Hello World\")\nassert result.get(\"h\", 0) + result.get(\"H\", 0) == 1\nassert result.get(\"o\", 0) == 2\nassert result.get(\"l\", 0) == 3\nassert result.get(\"d\", 0) == 1",
+    "solution": "def char_frequency(s):\n    freq = {}\n    for char in s.lower():\n        freq[char] = freq.get(char, 0) + 1\n    return freq",
+    "hints": [
+      "Convert the string to lowercase before counting"
+    ]
+  },
+  {
+    "id": "bugfix_004",
+    "task_type": "bug_fixing",
+    "difficulty": "easy",
+    "description": "This function reverses a string but produces the wrong output:\n\n```python\ndef reverse_string(s):\n    result = \"\"\n    for char in s:\n        result = char + result\n    return result\n```\n\nWait, this actually works correctly for simple strings. The real bug is that it doesn't handle None input. Fix it to return an empty string for None input.",
+    "starter_code": "",
+    "test_code": "assert reverse_string(\"hello\") == \"olleh\"\nassert reverse_string(\"abc\") == \"cba\"\nassert reverse_string(\"\") == \"\"\nassert reverse_string(None) == \"\"\n",
+    "solution": "def reverse_string(s):\n    if s is None:\n        return \"\"\n    result = \"\"\n    for char in s:\n        result = char + result\n    return result",
+    "hints": [
+      "The function should handle None input gracefully"
+    ]
+  },
+  {
+    "id": "bugfix_015",
+    "task_type": "bug_fixing",
+    "difficulty": "easy",
+    "description": "This function returns the last element of a list, but it fails on empty lists:\n\n```python\ndef last_element(lst):\n    return lst[-1]\n```\n\nFix it to return None for empty lists.",
+    "starter_code": "",
+    "test_code": "assert last_element([1, 2, 3]) == 3\nassert last_element([\"a\", \"b\"]) == \"b\"\nassert last_element([]) is None\nassert last_element([42]) == 42",
+    "solution": "def last_element(lst):\n    if not lst:\n        return None\n    return lst[-1]",
+    "hints": [
+      "Check if the list is empty before accessing the last element"
+    ]
+  },
+  {
+    "id": "review_030",
+    "task_type": "code_review",
+    "difficulty": "medium",
+    "description": "```python\nclass RateLimiter:\n    def __init__(self, max_calls, period):\n        self.max_calls = max_calls\n        self.period = period\n        self.calls = []\n\n    def allow(self):\n        import time\n        now = time.time()\n        self.calls = [t for t in self.calls if now - t < self.period]\n        if len(self.calls) < self.max_calls:\n            self.calls.append(now)\n            return True\n        return False\n\n# Problem: not thread-safe, calls list could be modified concurrently\n```",
+    "starter_code": "",
+    "test_code": "def test_rate_limiter():\n    import importlib.util, sys as _sys, threading, time\n    spec = importlib.util.spec_from_file_location(\"solution_module\", \"solution.py\")\n    mod = importlib.util.module_from_spec(spec)\n    _sys.modules[\"solution_module\"] = mod\n    spec.loader.exec_module(mod)\n    limiter = mod.RateLimiter(max_calls=5, period=1.0)\n    results = []\n    def make_request():\n        results.append(limiter.allow())\n    threads = [threading.Thread(target=make_request) for _ in range(10)]\n    for t in threads:\n        t.start()\n    for t in threads:\n        t.join()\n    allowed = sum(results)\n    assert allowed == 5, f\"Expected exactly 5 allowed, got {allowed}\" ",
+    "solution": "import time\nimport threading\n\nclass RateLimiter:\n    def __init__(self, max_calls, period):\n        self.max_calls = max_calls\n        self.period = period\n        self.calls = []\n        self._lock = threading.Lock()\n\n    def allow(self):\n        now = time.time()\n        with self._lock:\n            self.calls = [t for t in self.calls if now - t < self.period]\n            if len(self.calls) < self.max_calls:\n                self.calls.append(now)\n                return True\n            return False",
+    "hints": [
+      "Protect the calls list with a threading.Lock to ensure thread-safe rate limiting."
+    ]
+  },
+  {
+    "id": "review_011",
+    "task_type": "code_review",
+    "difficulty": "medium",
+    "description": "```python\ndef create_multipliers():\n    return [lambda x: i * x for i in range(5)]\n\nmultipliers = create_multipliers()\n# All lambdas use the same 'i' variable - late binding closure\n# Expected: [0, 2, 4, 6, 8] for inputs [1,1,1,1,1]\n# Actual: [4, 4, 4, 4, 4]\n```",
+    "starter_code": "",
+    "test_code": "def test_create_multipliers():\n    import importlib.util, sys as _sys\n    spec = importlib.util.spec_from_file_location(\"solution_module\", \"solution.py\")\n    mod = importlib.util.module_from_spec(spec)\n    _sys.modules[\"solution_module\"] = mod\n    spec.loader.exec_module(mod)\n    multipliers = mod.create_multipliers()\n    results = [m(1) for m in multipliers]\n    assert results == [0, 1, 2, 3, 4], f\"Expected [0,1,2,3,4], got {results}\"\n    results2 = [m(2) for m in multipliers]\n    assert results2 == [0, 2, 4, 6, 8]",
+    "solution": "def create_multipliers():\n    def make_multiplier(i):\n        return lambda x: i * x\n    return [make_multiplier(i) for i in range(5)]",
+    "hints": [
+      "The lambda captures the variable 'i' by reference, not by value. Use a factory function to capture each value of i."
+    ]
+  },
+  {
+    "id": "review_016",
+    "task_type": "code_review",
+    "difficulty": "medium",
+    "description": "```python\ndef get_user_input():\n    user_input = input(\"Enter command: \")\n    result = eval(user_input)  # SECURITY: arbitrary code execution!\n    return result\n```",
+    "starter_code": "",
+    "test_code": "def test_get_user_input():\n    import importlib.util, sys as _sys\n    spec = importlib.util.spec_from_file_location(\"solution_module\", \"solution.py\")\n    mod = importlib.util.module_from_spec(spec)\n    _sys.modules[\"solution_module\"] = mod\n    spec.loader.exec_module(mod)\n    # Verify eval is not used\n    import inspect\n    source = inspect.getsource(mod)\n    assert 'eval(' not in source, \"eval() should not be used - security vulnerability\"\n    assert 'exec(' not in source, \"exec() should not be used - security vulnerability\" ",
+    "solution": "import ast\nimport operator\n\nSAFE_OPERATORS = {\n    ast.Add: operator.add,\n    ast.Sub: operator.sub,\n    ast.Mult: operator.mul,\n    ast.Div: operator.truediv,\n}\n\ndef safe_eval(expr):\n    tree = ast.parse(expr, mode='eval')\n    return _eval_node(tree.body)\n\ndef _eval_node(node):\n    if isinstance(node, ast.Num):\n        return node.n\n    elif isinstance(node, ast.BinOp) and type(node.op) in SAFE_OPERATORS:\n        left = _eval_node(node.left)\n        right = _eval_node(node.right)\n        return SAFE_OPERATORS[type(node.op)](left, right)\n    raise ValueError(\"Unsupported expression\")\n\ndef get_user_input():\n    user_input = input(\"Enter expression: \")\n    return safe_eval(user_input)",
+    "hints": [
+      "Never use eval() on untrusted input. Use ast.literal_eval for literals or implement a safe expression parser."
+    ]
+  },
+  {
+    "id": "review_047",
+    "task_type": "code_review",
+    "difficulty": "hard",
+    "description": "```python\nimport re\n\nclass TemplateEngine:\n    def __init__(self):\n        self.pattern = re.compile(r'\\{(\\w+)\\}')\n\n    def render(self, template, context):\n        def replacer(match):\n            key = match.group(1)\n            return str(context.get(key, match.group(0)))\n        return self.pattern.sub(replacer, template)\n\n# Problem: no nested variable support\n# No escaping of HTML (XSS vulnerability)\n# No filter/function support\n# ReDoS possible with crafted input\n```",
+    "starter_code": "",
+    "test_code": "def test_template_engine():\n    import importlib.util, sys as _sys\n    spec = importlib.util.spec_from_file_location(\"solution_module\", \"solution.py\")\n    mod = importlib.util.module_from_spec(spec)\n    _sys.modules[\"solution_module\"] = mod\n    spec.loader.exec_module(mod)\n    engine = mod.TemplateEngine()\n    result = engine.render(\"Hello {name}!\", {\"name\": \"World\"})\n    assert result == \"Hello World!\"\n    result2 = engine.render(\"{greeting} {name}\", {\"greeting\": \"Hi\", \"name\": \"Alice\"})\n    assert result2 == \"Hi Alice\"\n    result3 = engine.render(\"Hello {name}!\", {})\n    assert result3 == \"Hello {name}!\"\n    # Test HTML escaping\n    result4 = engine.render(\"{content}\", {\"content\": \"<script>alert('xss')</script>\"})\n    assert \"<script>\" not in result4\n    assert \"&lt;script&gt;\" in result4 or \"script\" in result4",
+    "solution": "import re\nimport html\nfrom typing import Dict, Any, Callable, Optional\n\nclass TemplateEngine:\n    def __init__(self):\n        self._filters: Dict[str, Callable] = {}\n        self._escape_html = True\n\n    def register_filter(self, name: str, func: Callable):\n        self._filters[name] = func\n\n    def render(self, template: str, context: Dict[str, Any], escape: bool = True) -> str:\n        pattern = re.compile(r'\\{(\\w+)(?:\\|([\\w]+))?\\}')\n\n        def replacer(match):\n            key = match.group(1)\n            filter_name = match.group(2)\n            value = context.get(key, match.group(0))\n            if escape and isinstance(value, str):\n                value = html.escape(value)\n            if filter_name and filter_name in self._filters:\n                value = self._filters[filter_name](value)\n            return str(value)\n\n        result = pattern.sub(replacer, template)\n\n        # Support nested variables like {user.name}\n        nested_pattern = re.compile(r'\\{(\\w+)\\.(\\w+)\\}')\n\n        def nested_replacer(match):\n            obj_name = match.group(1)\n            attr = match.group(2)\n            obj = context.get(obj_name)\n            if obj and hasattr(obj, attr):\n                value = getattr(obj, attr)\n                if escape and isinstance(value, str):\n                    value = html.escape(value)\n                return str(value)\n            return match.group(0)\n\n        result = nested_pattern.sub(nested_replacer, result)\n        return result",
+    "hints": [
+      "Add HTML escaping with html.escape, support filters with pipe syntax, and handle nested attributes safely."
+    ]
+  },
+  {
+    "id": "review_035",
+    "task_type": "code_review",
+    "difficulty": "medium",
+    "description": "```python\nimport json\n\nclass ConfigManager:\n    def __init__(self, config_path):\n        self.config_path = config_path\n        self.config = {}\n        self.load()\n\n    def load(self):\n        with open(self.config_path) as f:\n            self.config = json.load(f)\n\n    def get(self, key):\n        return self.config[key]\n\n    def set(self, key, value):\n        self.config[key] = value\n\n    def save(self):\n        with open(self.config_path, 'w') as f:\n            json.dump(self.config, f)\n\n# Problem: no validation of key types, no locking for concurrent access\n# get() raises KeyError for missing keys instead of returning default\n```",
+    "starter_code": "",
+    "test_code": "def test_config_manager():\n    import importlib.util, sys as _sys, tempfile, os, json, threading\n    spec = importlib.util.spec_from_file_location(\"solution_module\", \"solution.py\")\n    mod = importlib.util.module_from_spec(spec)\n    _sys.modules[\"solution_module\"] = mod\n    spec.loader.exec_module(mod)\n    tmppath = tempfile.mktemp(suffix='.json')\n    with open(tmppath, 'w') as f:\n        json.dump({\"debug\": True, \"port\": 8080}, f)\n    try:\n        mgr = mod.ConfigManager(tmppath)\n        assert mgr.get(\"debug\") == True\n        assert mgr.get(\"port\") == 8080\n        assert mgr.get(\"missing\", \"default\") == \"default\"\n        mgr.set(\"new_key\", \"new_value\")\n        assert mgr.get(\"new_key\") == \"new_value\"\n        mgr.save()\n        mgr2 = mod.ConfigManager(tmppath)\n        assert mgr2.get(\"new_key\") == \"new_value\"\n        # Test thread safety\n        def set_values():\n            for i in range(100):\n                mgr.set(f\"key{i}\", i)\n        threads = [threading.Thread(target=set_values) for _ in range(5)]\n        for t in threads:\n            t.start()\n        for t in threads:\n            t.join()\n    finally:\n        os.unlink(tmppath)",
+    "solution": "import json\nimport threading\n\nclass ConfigManager:\n    def __init__(self, config_path):\n        self.config_path = config_path\n        self.config = {}\n        self._lock = threading.RLock()\n        self.load()\n\n    def load(self):\n        with self._lock:\n            try:\n                with open(self.config_path) as f:\n                    self.config = json.load(f)\n            except (FileNotFoundError, json.JSONDecodeError):\n                self.config = {}\n\n    def get(self, key, default=None):\n        with self._lock:\n            return self.config.get(key, default)\n\n    def set(self, key, value):\n        with self._lock:\n            self.config[key] = value\n\n    def save(self):\n        with self._lock:\n            with open(self.config_path, 'w') as f:\n                json.dump(self.config, f, indent=2)",
+    "hints": [
+      "Add a default parameter to get(), use threading.RLock for reentrant locking, and handle file errors gracefully."
+    ]
+  },
+  {
+    "id": "conc_025",
+    "task_type": "concurrency",
+    "difficulty": "medium",
+    "description": "Write a function `worker_pool(tasks_list, max_workers)` using `concurrent.futures.ThreadPoolExecutor` with `as_completed`. Return results as list of `(index, result)` sorted by index.",
+    "starter_code": [
+      "Map futures to indices, collect with `as_completed`, sort by index."
+    ],
+    "test_code": "\nfrom concurrent.futures import ThreadPoolExecutor, as_completed\n\ndef worker_pool(tasks_list, max_workers):\n    results = []\n    with ThreadPoolExecutor(max_workers=max_workers) as executor:\n        future_to_idx = {executor.submit(fn): i for i, fn in enumerate(tasks_list)}\n        for future in as_completed(future_to_idx):\n            idx = future_to_idx[future]\n            results.append((idx, future.result()))\n    return sorted(results, key=lambda x: x[0])\n\nif __name__ == \"__main__\":\n    funcs = [lambda: i * 2 for i in range(5)]\n    result = worker_pool(funcs, 2)\n    assert result == [(0, 0), (1, 2), (2, 4), (3, 6), (4, 8)]\n",
+    "solution": "\nfrom concurrent.futures import ThreadPoolExecutor, as_completed\n\ndef worker_pool(tasks_list, max_workers):\n    results = []\n    with ThreadPoolExecutor(max_workers=max_workers) as executor:\n        future_to_idx = {executor.submit(fn): i for i, fn in enumerate(tasks_list)}\n        for future in as_completed(future_to_idx):\n            idx = future_to_idx[future]\n            results.append((idx, future.result()))\n    return sorted(results, key=lambda x: x[0])\n",
+    "hints": []
+  },
+  {
+    "id": "conc_005",
+    "task_type": "concurrency",
+    "difficulty": "easy",
+    "description": "Write a function `run_tasks_in_pool(tasks, max_workers)` that uses `concurrent.futures.ThreadPoolExecutor` to run each callable in `tasks` and returns a list of results in submission order.",
+    "starter_code": [
+      "Use `executor.map()` to preserve submission order."
+    ],
+    "test_code": "\nfrom concurrent.futures import ThreadPoolExecutor, as_completed\n\ndef run_tasks_in_pool(task_funcs, max_workers):\n    with ThreadPoolExecutor(max_workers=max_workers) as executor:\n        results = list(executor.map(lambda f: f(), task_funcs))\n    return results\n\nif __name__ == \"__main__\":\n    funcs = [lambda: i for i in range(5)]\n    assert run_tasks_in_pool(funcs, 2) == [0, 1, 2, 3, 4]\n",
+    "solution": "\nfrom concurrent.futures import ThreadPoolExecutor\n\ndef run_tasks_in_pool(task_funcs, max_workers):\n    with ThreadPoolExecutor(max_workers=max_workers) as executor:\n        results = list(executor.map(lambda f: f(), task_funcs))\n    return results\n",
+    "hints": []
+  },
+  {
+    "id": "conc_028",
+    "task_type": "concurrency",
+    "difficulty": "medium",
+    "description": "Write a function `rlock_reentrant()` that uses `threading.RLock` to call a function that acquires the same lock twice (reentrant). Return True if no deadlock occurs.",
+    "starter_code": [
+      "`RLock` allows the same thread to acquire it multiple times."
+    ],
+    "test_code": "\nimport threading\n\ndef rlock_reentrant():\n    lock = threading.RLock()\n    results = []\n\n    def outer():\n        with lock:\n            results.append('outer')\n            inner()\n\n    def inner():\n        with lock:\n            results.append('inner')\n\n    t = threading.Thread(target=outer)\n    t.start()\n    t.join()\n    return results == ['outer', 'inner']\n\nif __name__ == \"__main__\":\n    assert rlock_reentrant() is True\n",
+    "solution": "\nimport threading\n\ndef rlock_reentrant():\n    lock = threading.RLock()\n    results = []\n\n    def outer():\n        with lock:\n            results.append('outer')\n            inner()\n\n    def inner():\n        with lock:\n            results.append('inner')\n\n    t = threading.Thread(target=outer)\n    t.start()\n    t.join()\n    return results == ['outer', 'inner']\n",
+    "hints": []
+  },
+  {
+    "id": "conc_011",
+    "task_type": "concurrency",
+    "difficulty": "medium",
+    "description": "Write a function `semaphore_limit(n, total)` that runs `total` tasks using a `threading.Semaphore(n)` to limit concurrency to at most `n` simultaneous tasks. Return the max concurrent count observed.",
+    "starter_code": [
+      "Track concurrent count in a shared list, protect updates with the semaphore itself."
+    ],
+    "test_code": "\nimport threading\nimport time\n\ndef semaphore_limit(n, total):\n    sem = threading.Semaphore(n)\n    concurrent = [0]\n    max_concurrent = [0]\n\n    def task():\n        with sem:\n            concurrent[0] += 1\n            if concurrent[0] > max_concurrent[0]:\n                max_concurrent[0] = concurrent[0]\n            time.sleep(0.01)\n            concurrent[0] -= 1\n\n    threads = [threading.Thread(target=task) for _ in range(total)]\n    for t in threads:\n        t.start()\n    for t in threads:\n        t.join()\n    return max_concurrent[0]\n\nif __name__ == \"__main__\":\n    assert semaphore_limit(3, 10) <= 3\n",
+    "solution": "\nimport threading\nimport time\n\ndef semaphore_limit(n, total):\n    sem = threading.Semaphore(n)\n    concurrent = [0]\n    max_concurrent = [0]\n\n    def task():\n        with sem:\n            concurrent[0] += 1\n            if concurrent[0] > max_concurrent[0]:\n                max_concurrent[0] = concurrent[0]\n            time.sleep(0.01)\n            concurrent[0] -= 1\n\n    threads = [threading.Thread(target=task) for _ in range(total)]\n    for t in threads:\n        t.start()\n    for t in threads:\n        t.join()\n    return max_concurrent[0]\n",
+    "hints": []
+  },
+  {
+    "id": "doc_024",
+    "task_type": "documentation",
+    "difficulty": "medium",
+    "description": "Write docstrings for this iterator class:\n\n```python\nclass FibonacciIterator:\n    def __init__(self, max_count):\n        self.max_count = max_count\n        self.count = 0\n        self.a = 0\n        self.b = 1\n\n    def __iter__(self):\n        return self\n\n    def __next__(self):\n        if self.count >= self.max_count:\n            raise StopIteration\n        self.count += 1\n        self.a, self.b = self.b, self.a + self.b\n        return self.a\n```\n\nDocument the class, __init__, __iter__, and __next__ with full docstrings.",
+    "starter_code": "",
+    "test_code": "assert hasattr(FibonacciIterator, '__doc__'), 'FibonacciIterator has no docstring'\nassert hasattr(FibonacciIterator.__init__, '__doc__'), '__init__ has no docstring'\nassert hasattr(FibonacciIterator.__iter__, '__doc__'), '__iter__ has no docstring'\nassert hasattr(FibonacciIterator.__next__, '__doc__'), '__next__ has no docstring'\nassert 'Fibonacci' in FibonacciIterator.__doc__ or 'fibonacci' in FibonacciIterator.__doc__.lower(), 'Class doc should mention Fibonacci'\nassert 'StopIteration' in FibonacciIterator.__next__.__doc__, '__next__ should document StopIteration'",
+    "solution": "class FibonacciIterator:\n    \"\"\"An iterator that yields Fibonacci numbers.\n\n    Yields the first max_count Fibonacci numbers starting from 0.\n\n    Attributes:\n        max_count (int): The maximum number of values to yield.\n        count (int): The number of values yielded so far.\n        a (int): The previous Fibonacci number.\n        b (int): The current Fibonacci number.\n    \"\"\"\n\n    def __init__(self, max_count):\n        \"\"\"Initialize the Fibonacci iterator.\n\n        Args:\n            max_count (int): The maximum number of Fibonacci numbers to yield.\n        \"\"\"\n        self.max_count = max_count\n        self.count = 0\n        self.a = 0\n        self.b = 1\n\n    def __iter__(self):\n        \"\"\"Return the iterator object itself.\n\n        Returns:\n            FibonacciIterator: This iterator instance.\n        \"\"\"\n        return self\n\n    def __next__(self):\n        \"\"\"Return the next Fibonacci number.\n\n        Returns:\n            int: The next Fibonacci number in the sequence.\n\n        Raises:\n            StopIteration: When max_count values have been yielded.\n        \"\"\"\n        if self.count >= self.max_count:\n            raise StopIteration\n        self.count += 1\n        self.a, self.b = self.b, self.a + self.b\n        return self.a",
+    "hints": [
+      "Document __iter__ and __next__ per the iterator protocol."
+    ]
+  },
+  {
+    "id": "doc_008",
+    "task_type": "documentation",
+    "difficulty": "easy",
+    "description": "Write a docstring for this function:\n\n```python\ndef format_currency(amount, currency=\"USD\"):\n    symbols = {\"USD\": \"$\", \"EUR\": \"€\", \"GBP\": \"£\"}\n    symbol = symbols.get(currency, currency)\n    return f\"{symbol}{amount:,.2f}\"\n```\n\nDocument all parameters, the default value for currency, and the return value.",
+    "starter_code": "",
+    "test_code": "assert hasattr(format_currency, '__doc__'), 'format_currency has no docstring'\ndoc = format_currency.__doc__\nassert doc is not None and len(doc.strip()) > 0, 'Docstring is empty'\nassert 'amount' in doc.lower(), 'Parameter amount not documented'\nassert 'currency' in doc.lower(), 'Parameter currency not documented'\nassert 'USD' in doc or 'default' in doc.lower(), 'Default value not documented'\nassert 'Returns' in doc, 'Missing Returns section'",
+    "solution": "def format_currency(amount, currency=\"USD\"):\n    \"\"\"Format a numeric amount as a currency string.\n\n    Args:\n        amount (float): The monetary amount to format.\n        currency (str, optional): The currency code. Defaults to \"USD\".\n\n    Returns:\n        str: The formatted currency string with symbol and two decimal places.\n    \"\"\"\n    symbols = {\"USD\": \"$\", \"EUR\": \"€\", \"GBP\": \"£\"}\n    symbol = symbols.get(currency, currency)\n    return f\"{symbol}{amount:,.2f}\"",
+    "hints": [
+      "Document default parameter values explicitly."
+    ]
+  },
+  {
+    "id": "doc_002",
+    "task_type": "documentation",
+    "difficulty": "easy",
+    "description": "Write a NumPy-style docstring for this function:\n\n```python\ndef is_palindrome(s):\n    cleaned = s.lower().replace(\" \", \"\")\n    return cleaned == cleaned[::-1]\n```\n\nInclude a summary, Parameters, Returns, and a Notes section with an example.",
+    "starter_code": "",
+    "test_code": "assert hasattr(is_palindrome, '__doc__'), 'is_palindrome has no docstring'\ndoc = is_palindrome.__doc__\nassert doc is not None and len(doc.strip()) > 0, 'Docstring is empty'\nassert 'Parameters' in doc or 'Param' in doc, 'Missing Parameters section'\nassert 'Returns' in doc, 'Missing Returns section'\nassert 'Note' in doc, 'Missing Notes section'",
+    "solution": "def is_palindrome(s):\n    \"\"\"Check whether a string is a palindrome.\n\n    Parameters\n    ----------\n    s : str\n        The input string to check.\n\n    Returns\n    -------\n    bool\n        True if the string is a palindrome, False otherwise.\n\n    Notes\n    -----\n    This function ignores case and spaces.\n\n    Examples\n    --------\n    >>> is_palindrome(\"Racecar\")\n    True\n    >>> is_palindrome(\"hello\")\n    False\n    \"\"\"\n    cleaned = s.lower().replace(\" \", \"\")\n    return cleaned == cleaned[::-1]",
+    "hints": [
+      "NumPy style uses underlined section headers."
+    ]
+  },
+  {
+    "id": "doc_032",
+    "task_type": "documentation",
+    "difficulty": "hard",
+    "description": "Document this connection pool implementation:\n\n```python\nimport threading\nimport time\n\nclass ConnectionPool:\n    def __init__(self, factory, max_size=10, min_idle=2, max_wait=30):\n        self._factory = factory\n        self._max_size = max_size\n        self._min_idle = min_idle\n        self._max_wait = max_wait\n        self._pool = []\n        self._in_use = 0\n        self._lock = threading.Lock()\n        self._semaphore = threading.Semaphore(max_size)\n        self._created = 0\n    def acquire(self, timeout=None):\n        timeout = timeout or self._max_wait\n        if not self._semaphore.acquire(timeout=timeout):\n            raise TimeoutError(\"Could not acquire connection\")\n        with self._lock:\n            if self._pool:\n                conn = self._pool.pop()\n                self._in_use += 1\n                return conn\n            if self._created < self._max_size:\n                self._created += 1\n                self._in_use += 1\n                return self._factory()\n            raise ConnectionError(\"Pool exhausted\")\n    def release(self, conn):\n        with self._lock:\n            self._in_use -= 1\n            if len(self._pool) < self._max_size:\n                self._pool.append(conn)\n            self._semaphore.release()\n    def close_all(self):\n        with self._lock:\n            self._pool.clear()\n            self._created = 0\n    @property\n    def stats(self):\n        with self._lock:\n            return {\"available\": len(self._pool), \"in_use\": self._in_use, \"total_created\": self._created}\n```\n\nWrite docstrings documenting the pool lifecycle, thread safety guarantees, timeout behavior, and resource management.",
+    "starter_code": "",
+    "test_code": "assert hasattr(ConnectionPool, '__doc__'), 'ConnectionPool has no docstring'\nassert hasattr(ConnectionPool.acquire, '__doc__'), 'acquire has no docstring'\nassert hasattr(ConnectionPool.release, '__doc__'), 'release has no docstring'\nassert hasattr(ConnectionPool.close_all, '__doc__'), 'close_all has no docstring'\nassert hasattr(ConnectionPool.stats.fget, '__doc__'), 'stats has no docstring'\nassert 'thread' in ConnectionPool.__doc__.lower() or 'Thread' in ConnectionPool.__doc__, 'Class doc should mention thread safety'\nassert 'timeout' in ConnectionPool.acquire.__doc__.lower(), 'acquire doc should mention timeout'",
+    "solution": "import threading\nimport time\n\nclass ConnectionPool:\n    \"\"\"A thread-safe connection pool with configurable size and timeout.\n\n    Thread safety: All pool operations are protected by a threading.Lock.\n    The Semaphore ensures at most max_size connections exist at any time.\n\n    Lifecycle:\n        1. Call acquire() to get a connection.\n        2. Use the connection.\n        3. Call release() to return it to the pool.\n        4. Call close_all() to shut down.\n    \"\"\"\n    def __init__(self, factory, max_size=10, min_idle=2, max_wait=30):\n        \"\"\"Initialize the connection pool.\n\n        Args:\n            factory (callable): A callable that creates new connections.\n            max_size (int, optional): Max connections. Defaults to 10.\n            min_idle (int, optional): Target idle connections. Defaults to 2.\n            max_wait (int, optional): Default acquire timeout. Defaults to 30.\n        \"\"\"\n        self._factory = factory\n        self._max_size = max_size\n        self._min_idle = min_idle\n        self._max_wait = max_wait\n        self._pool = []\n        self._in_use = 0\n        self._lock = threading.Lock()\n        self._semaphore = threading.Semaphore(max_size)\n        self._created = 0\n    def acquire(self, timeout=None):\n        \"\"\"Acquire a connection from the pool.\n\n        Args:\n            timeout (float, optional): Max seconds to wait. Uses max_wait if None.\n\n        Returns:\n            A connection object.\n\n        Raises:\n            TimeoutError: If no connection becomes available within timeout.\n            ConnectionError: If the pool is exhausted.\n        \"\"\"\n        timeout = timeout or self._max_wait\n        if not self._semaphore.acquire(timeout=timeout):\n            raise TimeoutError(\"Could not acquire connection\")\n        with self._lock:\n            if self._pool:\n                conn = self._pool.pop()\n                self._in_use += 1\n                return conn\n            if self._created < self._max_size:\n                self._created += 1\n                self._in_use += 1\n                return self._factory()\n            raise ConnectionError(\"Pool exhausted\")\n    def release(self, conn):\n        \"\"\"Return a connection to the pool.\n\n        Args:\n            conn: The connection to return.\n        \"\"\"\n        with self._lock:\n            self._in_use -= 1\n            if len(self._pool) < self._max_size:\n                self._pool.append(conn)\n            self._semaphore.release()\n    def close_all(self):\n        \"\"\"Close all pooled connections and reset the pool.\"\"\"\n        with self._lock:\n            self._pool.clear()\n            self._created = 0\n    @property\n    def stats(self):\n        \"\"\"Current pool statistics.\n\n        Returns:\n            dict: Keys \"available\", \"in_use\", and \"total_created\".\n        \"\"\"\n        with self._lock:\n            return {\"available\": len(self._pool), \"in_use\": self._in_use, \"total_created\": self._created}",
+    "hints": [
+      "Document thread safety, timeout behavior, and resource cleanup."
+    ]
+  },
+  {
+    "id": "feature_001",
+    "task_type": "feature_development",
+    "difficulty": "easy",
+    "description": "Implement a function that counts the frequency of each character in a string and returns a dictionary.",
+    "starter_code": "\ndef char_frequency(s: str) -> dict:\n    pass\n",
+    "test_code": "\ndef char_frequency(s: str) -> dict:\n    pass\n",
+    "solution": "\ndef char_frequency(s: str) -> dict:\n    freq = {}\n    for c in s:\n        freq[c] = freq.get(c, 0) + 1\n    return freq\n",
+    "hints": "Consider using a dictionary with get() or collections.Counter."
+  },
+  {
+    "id": "feature_029",
+    "task_type": "feature_development",
+    "difficulty": "medium",
+    "description": "Implement a simple template engine that replaces {variable} placeholders in a string with values from a dictionary.",
+    "starter_code": "\ndef render(template: str, variables: dict) -> str:\n    pass\n",
+    "test_code": "\ndef render(template: str, variables: dict) -> str:\n    pass\n",
+    "solution": "\ndef render(template: str, variables: dict) -> str:\n    import re\n    def replacer(match):\n        key = match.group(1)\n        return str(variables.get(key, match.group(0)))\n    return re.sub(r'\\{(\\w+)\\}', replacer, template)\n",
+    "hints": "Use regex to find {word} patterns and replace each with the corresponding value."
+  },
+  {
+    "id": "feature_030",
+    "task_type": "feature_development",
+    "difficulty": "medium",
+    "description": "Implement a circular buffer (ring buffer) class with fixed capacity that supports push and pop operations.",
+    "starter_code": "\nclass CircularBuffer:\n    def __init__(self, capacity: int):\n        pass\n\n    def push(self, item) -> None:\n        pass\n\n    def pop(self):\n        pass\n\n    def is_full(self) -> bool:\n        pass\n\n    def is_empty(self) -> bool:\n        pass\n",
+    "test_code": "\nclass CircularBuffer:\n    def __init__(self, capacity: int):\n        pass\n\n    def push(self, item) -> None:\n        pass\n\n    def pop(self):\n        pass\n\n    def is_full(self) -> bool:\n        pass\n\n    def is_empty(self) -> bool:\n        pass\n",
+    "solution": "\nclass CircularBuffer:\n    def __init__(self, capacity: int):\n        self.capacity = capacity\n        self.buffer = [None] * capacity\n        self.head = 0\n        self.tail = 0\n        self.size = 0\n\n    def push(self, item) -> None:\n        if self.is_full():\n            raise BufferError(\"Buffer is full\")\n        self.buffer[self.tail] = item\n        self.tail = (self.tail + 1) % self.capacity\n        self.size += 1\n\n    def pop(self):\n        if self.is_empty():\n            raise BufferError(\"Buffer is empty\")\n        item = self.buffer[self.head]\n        self.buffer[self.head] = None\n        self.head = (self.head + 1) % self.capacity\n        self.size -= 1\n        return item\n\n    def is_full(self) -> bool:\n        return self.size == self.capacity\n\n    def is_empty(self) -> bool:\n        return self.size == 0\n",
+    "hints": "Use modular arithmetic on head/tail indices."
+  },
+  {
+    "id": "feature_071",
+    "task_type": "feature_development",
+    "difficulty": "hard",
+    "description": "Implement a class for a simple Lisp-like expression evaluator supporting car, cdr, cons, and arithmetic.",
+    "starter_code": "\nclass LispEvaluator:\n    def __init__(self):\n        pass\n\n    def evaluate(self, expr) -> object:\n        pass\n",
+    "test_code": "\nclass LispEvaluator:\n    def __init__(self):\n        pass\n\n    def evaluate(self, expr) -> object:\n        pass\n",
+    "solution": "\nclass LispEvaluator:\n    def __init__(self):\n        self.env = {}\n\n    def evaluate(self, expr):\n        if isinstance(expr, (int, float)):\n            return expr\n        if isinstance(expr, str):\n            if expr in self.env:\n                return self.env[expr]\n            return expr\n        if isinstance(expr, list):\n            if not expr:\n                return []\n            op = expr[0]\n            if op == 'car':\n                result = self.evaluate(expr[1])\n                return result[0] if isinstance(result, list) else result\n            elif op == 'cdr':\n                result = self.evaluate(expr[1])\n                return result[1:] if isinstance(result, list) else []\n            elif op == 'cons':\n                head = self.evaluate(expr[1])\n                tail = self.evaluate(expr[2])\n                if isinstance(tail, list):\n                    return [head] + tail\n                return [head, tail]\n            elif op == '+':\n                return sum(self.evaluate(e) for e in expr[1:])\n            elif op == '-':\n                vals = [self.evaluate(e) for e in expr[1:]]\n                return vals[0] - sum(vals[1:])\n            elif op == '*':\n                result = 1\n                for e in expr[1:]:\n                    result *= self.evaluate(e)\n                return result\n            elif op == '/':\n                vals = [self.evaluate(e) for e in expr[1:]]\n                return vals[0] // vals[1]\n            elif op == 'define':\n                self.env[expr[1]] = self.evaluate(expr[2])\n                return self.env[expr[1]]\n            elif op == 'quote':\n                return expr[1]\n            else:\n                func = self.evaluate(op)\n                args = [self.evaluate(e) for e in expr[1:]]\n                return func(*args)\n        return expr\n",
+    "hints": "Parse S-expressions and evaluate recursively with an environment for variables."
+  },
+  {
+    "id": "feature_076",
+    "task_type": "feature_development",
+    "difficulty": "expert",
+    "description": "Implement a class for a red-black tree with insert, delete, and search operations.",
+    "starter_code": "\nclass RBNode:\n    def __init__(self, key, color='RED'):\n        pass\n\nclass RedBlackTree:\n    def __init__(self):\n        pass\n\n    def insert(self, key) -> None:\n        pass\n\n    def delete(self, key) -> None:\n        pass\n\n    def search(self, key) -> bool:\n        pass\n",
+    "test_code": "\nclass RBNode:\n    def __init__(self, key, color='RED'):\n        pass\n\nclass RedBlackTree:\n    def __init__(self):\n        pass\n\n    def insert(self, key) -> None:\n        pass\n\n    def delete(self, key) -> None:\n        pass\n\n    def search(self, key) -> bool:\n        pass\n",
+    "solution": "\nclass RBNode:\n    def __init__(self, key, color='RED'):\n        self.key = key\n        self.color = color\n        self.left = None\n        self.right = None\n        self.parent = None\n\nclass RedBlackTree:\n    def __init__(self):\n        self.NIL = RBNode(None, 'BLACK')\n        self.root = self.NIL\n\n    def _rotate_left(self, x):\n        y = x.right\n        x.right = y.left\n        if y.left != self.NIL:\n            y.left.parent = x\n        y.parent = x.parent\n        if x.parent is None:\n            self.root = y\n        elif x == x.parent.left:\n            x.parent.left = y\n        else:\n            x.parent.right = y\n        y.left = x\n        x.parent = y\n\n    def _rotate_right(self, x):\n        y = x.left\n        x.left = y.right\n        if y.right != self.NIL:\n            y.right.parent = x\n        y.parent = x.parent\n        if x.parent is None:\n            self.root = y\n        elif x == x.parent.right:\n            x.parent.right = y\n        else:\n            x.parent.left = y\n        y.right = x\n        x.parent = y\n\n    def insert(self, key) -> None:\n        node = RBNode(key)\n        node.left = self.NIL\n        node.right = self.NIL\n        y = None\n        x = self.root\n        while x != self.NIL:\n            y = x\n            if node.key < x.key:\n                x = x.left\n            else:\n                x = x.right\n        node.parent = y\n        if y is None:\n            self.root = node\n        elif node.key < y.key:\n            y.left = node\n        else:\n            y.right = node\n        if node.parent is None:\n            node.color = 'BLACK'\n            return\n        if node.parent.parent is None:\n            return\n        self._fix_insert(node)\n\n    def _fix_insert(self, k):\n        while k.parent and k.parent.color == 'RED':\n            if k.parent == k.parent.parent.right:\n                u = k.parent.parent.left\n                if u.color == 'RED':\n                    u.color = 'BLACK'\n                    k.parent.color = 'BLACK'\n                    k.parent.parent.color = 'RED'\n                    k = k.parent.parent\n                else:\n                    if k == k.parent.left:\n                        k = k.parent\n                        self._rotate_right(k)\n                    k.parent.color = 'BLACK'\n                    k.parent.parent.color = 'RED'\n                    self._rotate_left(k.parent.parent)\n            else:\n                u = k.parent.parent.right\n                if u.color == 'RED':\n                    u.color = 'BLACK'\n                    k.parent.color = 'BLACK'\n                    k.parent.parent.color = 'RED'\n                    k = k.parent.parent\n                else:\n                    if k == k.parent.right:\n                        k = k.parent\n                        self._rotate_left(k)\n                    k.parent.color = 'BLACK'\n                    k.parent.parent.color = 'RED'\n                    self._rotate_right(k.parent.parent)\n            if k == self.root:\n                break\n        self.root.color = 'BLACK'\n\n    def _transplant(self, u, v):\n        if u.parent is None:\n            self.root = v\n        elif u == u.parent.left:\n            u.parent.left = v\n        else:\n            u.parent.right = v\n        v.parent = u.parent\n\n    def _minimum(self, node):\n        while node.left != self.NIL:\n            node = node.left\n        return node\n\n    def delete(self, key) -> None:\n        z = self.root\n        while z != self.NIL:\n            if key == z.key:\n                break\n            elif key < z.key:\n                z = z.left\n            else:\n                z = z.right\n        if z == self.NIL:\n            return\n        y = z\n        y_orig_color = y.color\n        if z.left == self.NIL:\n            x = z.right\n            self._transplant(z, z.right)\n        elif z.right == self.NIL:\n            x = z.left\n            self._transplant(z, z.left)\n        else:\n            y = self._minimum(z.right)\n            y_orig_color = y.color\n            x = y.right\n            if y.parent == z:\n                x.parent = y\n            else:\n                self._transplant(y, y.right)\n                y.right = z.right\n                y.right.parent = y\n            self._transplant(z, y)\n            y.left = z.left\n            y.left.parent = y\n            y.color = z.color\n        if y_orig_color == 'BLACK':\n            self._fix_delete(x)\n\n    def _fix_delete(self, x):\n        while x != self.root and x.color == 'BLACK':\n            if x == x.parent.left:\n                w = x.parent.right\n                if w.color == 'RED':\n                    w.color = 'BLACK'\n                    x.parent.color = 'RED'\n                    self._rotate_left(x.parent)\n                    w = x.parent.right\n                if w.left.color == 'BLACK' and w.right.color == 'BLACK':\n                    w.color = 'RED'\n                    x = x.parent\n                else:\n                    if w.right.color == 'BLACK':\n                        w.left.color = 'BLACK'\n                        w.color = 'RED'\n                        self._rotate_right(w)\n                        w = x.parent.right\n                    w.color = x.parent.color\n                    x.parent.color = 'BLACK'\n                    w.right.color = 'BLACK'\n                    self._rotate_left(x.parent)\n                    x = self.root\n            else:\n                w = x.parent.left\n                if w.color == 'RED':\n                    w.color = 'BLACK'\n                    x.parent.color = 'RED'\n                    self._rotate_right(x.parent)\n                    w = x.parent.left\n                if w.right.color == 'BLACK' and w.left.color == 'BLACK':\n                    w.color = 'RED'\n                    x = x.parent\n                else:\n                    if w.left.color == 'BLACK':\n                        w.right.color = 'BLACK'\n                        w.color = 'RED'\n                        self._rotate_left(w)\n                        w = x.parent.left\n                    w.color = x.parent.color\n                    x.parent.color = 'BLACK'\n                    w.left.color = 'BLACK'\n                    self._rotate_right(x.parent)\n                    x = self.root\n        x.color = 'BLACK'\n\n    def search(self, key) -> bool:\n        node = self.root\n        while node != self.NIL:\n            if key == node.key:\n                return True\n            elif key < node.key:\n                node = node.left\n            else:\n                node = node.right\n        return False\n",
+    "hints": "Implement standard red-black tree operations with rotations and color fixups."
+  },
+  {
+    "id": "feature_003",
+    "task_type": "feature_development",
+    "difficulty": "easy",
+    "description": "Implement a function that converts a camelCase string to snake_case.",
+    "starter_code": "\ndef camel_to_snake(s: str) -> str:\n    pass\n",
+    "test_code": "\ndef camel_to_snake(s: str) -> str:\n    pass\n",
+    "solution": "\ndef camel_to_snake(s: str) -> str:\n    result = [s[0].lower()]\n    for c in s[1:]:\n        if c.isupper():\n            result.append('_')\n            result.append(c.lower())\n        else:\n            result.append(c)\n    return ''.join(result)\n",
+    "hints": "Iterate character by character and insert underscores before uppercase letters."
+  },
+  {
+    "id": "feature_044",
+    "task_type": "feature_development",
+    "difficulty": "medium",
+    "description": "Implement a class implementing the flyweight pattern for a character renderer, sharing font data across character instances.",
+    "starter_code": "\nclass CharacterFlyweight:\n    def __init__(self, char: str, font: str, size: int):\n        pass\n\nclass FlyweightFactory:\n    def __init__(self):\n        pass\n\n    def get_character(self, char: str, font: str, size: int) -> CharacterFlyweight:\n        pass\n",
+    "test_code": "\nclass CharacterFlyweight:\n    def __init__(self, char: str, font: str, size: int):\n        pass\n\nclass FlyweightFactory:\n    def __init__(self):\n        pass\n\n    def get_character(self, char: str, font: str, size: int) -> CharacterFlyweight:\n        pass\n",
+    "solution": "\nclass CharacterFlyweight:\n    def __init__(self, char: str, font: str, size: int):\n        self.char = char\n        self.font = font\n        self.size = size\n\n    def render(self, x: int, y: int) -> str:\n        return f\"Render '{self.char}' with {self.font} {self.size}pt at ({x},{y})\"\n\nclass FlyweightFactory:\n    def __init__(self):\n        self._flyweights = {}\n\n    def get_character(self, char: str, font: str, size: int) -> CharacterFlyweight:\n        key = (char, font, size)\n        if key not in self._flyweights:\n            self._flyweights[key] = CharacterFlyweight(char, font, size)\n        return self._flyweights[key]\n",
+    "hints": "Cache flyweight instances by (char, font, size) key."
+  },
+  {
+    "id": "feature_009",
+    "task_type": "feature_development",
+    "difficulty": "easy",
+    "description": "Implement a function that reverses the words in a sentence but keeps each word's character order intact.",
+    "starter_code": "\ndef reverse_words(sentence: str) -> str:\n    pass\n",
+    "test_code": "\ndef reverse_words(sentence: str) -> str:\n    pass\n",
+    "solution": "\ndef reverse_words(sentence: str) -> str:\n    words = sentence.split()\n    return ' '.join(reversed(words))\n",
+    "hints": "Split on whitespace, reverse the list of words, then join."
+  },
+  {
+    "id": "file_019",
+    "task_type": "file_processing",
+    "difficulty": "medium",
+    "description": "Write a function that reads a JSON file and deserializes ISO format datetime strings back to datetime objects.",
+    "starter_code": "",
+    "test_code": "import tempfile, os, json\nfrom datetime import datetime\ndef test():\n    data = {\"timestamp\": \"2024-01-15T10:30:00\", \"name\": \"test\"}\n    with tempfile.NamedTemporaryFile(mode='w', suffix='.json', delete=False) as f:\n        json.dump(data, f)\n        path = f.name\n    try:\n        result = read_json_with_dates(path)\n        assert isinstance(result[\"timestamp\"], datetime)\n        assert result[\"timestamp\"] == datetime(2024, 1, 15, 10, 30, 0)\n    finally:\n        os.unlink(path)\ntest()",
+    "solution": "import json\nfrom datetime import datetime\ndef json_hook(obj):\n    for key, value in obj.items():\n        if isinstance(value, str):\n            try:\n                obj[key] = datetime.fromisoformat(value)\n            except (ValueError, TypeError):\n                pass\n    return obj\ndef read_json_with_dates(path):\n    with open(path, 'r') as f:\n        return json.load(f, object_hook=json_hook)",
+    "hints": [
+      "Use json.load with object_hook to deserialize custom types"
+    ]
+  },
+  {
+    "id": "file_030",
+    "task_type": "file_processing",
+    "difficulty": "medium",
+    "description": "Write a function that logs entries to a file. Each entry should have a timestamp and message. The function should append to the file.",
+    "starter_code": "",
+    "test_code": "import tempfile, os\nfrom datetime import datetime\ndef test():\n    path = os.path.join(tempfile.gettempdir(), 'test.log')\n    try:\n        log_entry(path, \"Server started\")\n        log_entry(path, \"Request received\")\n        with open(path) as f:\n            lines = f.readlines()\n        assert len(lines) == 2\n        assert \"Server started\" in lines[0]\n        assert \"Request received\" in lines[1]\n    finally:\n        if os.path.exists(path):\n            os.unlink(path)\ntest()",
+    "solution": "from datetime import datetime\ndef log_entry(path, message):\n    timestamp = datetime.now().isoformat()\n    with open(path, 'a') as f:\n        f.write(f\"{timestamp} - {message}\\n\")",
+    "hints": [
+      "Use datetime.now().isoformat() for timestamps"
+    ]
+  },
+  {
+    "id": "file_058",
+    "task_type": "file_processing",
+    "difficulty": "expert",
+    "description": "Write a function that implements a two-pass file processor: first pass collects metadata (file sizes, line counts), second pass processes content based on collected metadata.",
+    "starter_code": "",
+    "test_code": "import tempfile, os\nfrom pathlib import Path\ndef test():\n    base = tempfile.mkdtemp()\n    try:\n        for name, content in [(\"small.txt\", \"short\"), (\"medium.txt\", \"a\" * 500), (\"large.txt\", \"b\" * 2000)]:\n            Path(base, name).write_text(content)\n        results = two_pass_process(base, lambda content: content.upper())\n        assert len(results) == 3\n        for r in results:\n            assert \"metadata\" in r\n            assert \"processed_content\" in r\n            assert r[\"metadata\"][\"line_count\"] >= 1\n    finally:\n        import shutil\n        shutil.rmtree(base)\ntest()",
+    "solution": "import os\nfrom pathlib import Path\ndef two_pass_process(directory, process_func):\n    metadata = {}\n    for path in Path(directory).iterdir():\n        if path.is_file():\n            with open(path, 'r') as f:\n                content = f.read()\n            metadata[str(path)] = {\n                \"size_bytes\": len(content.encode('utf-8')),\n                \"line_count\": content.count('\\n') + (1 if content and not content.endswith('\\n') else 0),\n            }\n    results = []\n    for path in Path(directory).iterdir():\n        if path.is_file():\n            with open(path, 'r') as f:\n                content = f.read()\n            processed = process_func(content)\n            results.append({\n                \"path\": str(path),\n                \"metadata\": metadata[str(path)],\n                \"processed_content\": processed\n            })\n    return results",
+    "hints": [
+      "First pass: read all files to collect metadata. Second pass: process based on metadata."
+    ]
+  },
+  {
+    "id": "file_051",
+    "task_type": "file_processing",
+    "difficulty": "hard",
+    "description": "Write a function that converts a directory of images (simulated as binary files with magic bytes) to a ZIP archive with metadata (filename, size, modification time).",
+    "starter_code": "",
+    "test_code": "import tempfile, os, zipfile, time\nfrom pathlib import Path\ndef test():\n    base = tempfile.mkdtemp()\n    try:\n        for name in [\"img1.dat\", \"img2.dat\", \"img3.dat\"]:\n            p = Path(base, name)\n            p.write_bytes(b\"\\x89PNG\\x00\\x00\" + os.urandom(100))\n            os.utime(p, (time.time(), time.time()))\n        archive = os.path.join(base, \"images.zip\")\n        archive_images(base, archive)\n        with zipfile.ZipFile(archive, 'r') as zf:\n            names = zf.namelist()\n            assert len(names) == 3\n            for info in zf.infolist():\n                assert info.file_size > 0\n    finally:\n        import shutil\n        shutil.rmtree(base)\ntest()",
+    "solution": "import os, zipfile\nfrom pathlib import Path\ndef archive_images(source_dir, archive_path):\n    archive_resolved = Path(archive_path).resolve()\n    with zipfile.ZipFile(archive_path, 'w', zipfile.ZIP_DEFLATED) as zf:\n        for path in Path(source_dir).iterdir():\n            if path.is_file() and path.resolve() != archive_resolved:\n                zf.write(str(path), path.name)",
+    "hints": [
+      "Iterate files and add each to the ZIP archive, excluding the archive itself"
+    ]
+  },
+  {
+    "id": "file_017",
+    "task_type": "file_processing",
+    "difficulty": "medium",
+    "description": "Write a function that extracts a ZIP archive to a specified directory.",
+    "starter_code": "",
+    "test_code": "import tempfile, os, zipfile\ndef test():\n    base = tempfile.mkdtemp()\n    try:\n        zip_path = os.path.join(base, \"test.zip\")\n        with zipfile.ZipFile(zip_path, 'w') as zf:\n            zf.writestr(\"file1.txt\", \"hello\")\n            zf.writestr(\"file2.txt\", \"world\")\n        extract_dir = os.path.join(base, \"extracted\")\n        os.makedirs(extract_dir)\n        extract_zip(zip_path, extract_dir)\n        assert os.path.exists(os.path.join(extract_dir, \"file1.txt\"))\n        assert os.path.exists(os.path.join(extract_dir, \"file2.txt\"))\n        with open(os.path.join(extract_dir, \"file1.txt\")) as f:\n            assert f.read() == \"hello\"\n    finally:\n        import shutil\n        shutil.rmtree(base)\ntest()",
+    "solution": "import zipfile\ndef extract_zip(zip_path, extract_dir):\n    with zipfile.ZipFile(zip_path, 'r') as zf:\n        zf.extractall(extract_dir)",
+    "hints": [
+      "Use ZipFile.extractall() to extract all files"
+    ]
+  },
+  {
+    "id": "file_025",
+    "task_type": "file_processing",
+    "difficulty": "medium",
+    "description": "Write a function that reads a CSV file, filters rows based on a column value, and writes the filtered rows to a new CSV file.",
+    "starter_code": "",
+    "test_code": "import tempfile, os, csv\ndef test():\n    src = os.path.join(tempfile.gettempdir(), 'src.csv')\n    dst = os.path.join(tempfile.gettempdir(), 'dst.csv')\n    try:\n        with open(src, 'w', newline='') as f:\n            writer = csv.writer(f)\n            writer.writerow([\"name\", \"age\", \"city\"])\n            writer.writerow([\"Alice\", \"30\", \"NYC\"])\n            writer.writerow([\"Bob\", \"25\", \"LA\"])\n            writer.writerow([\"Charlie\", \"35\", \"NYC\"])\n        filter_csv(src, dst, \"city\", \"NYC\")\n        with open(dst, 'r', newline='') as f:\n            rows = list(csv.reader(f))\n        assert len(rows) == 3  # header + 2 filtered\n        assert rows[1][0] == \"Alice\"\n        assert rows[2][0] == \"Charlie\"\n    finally:\n        os.unlink(src)\n        if os.path.exists(dst):\n            os.unlink(dst)\ntest()",
+    "solution": "import csv\ndef filter_csv(src, dst, column, value):\n    with open(src, 'r', newline='') as fin, open(dst, 'w', newline='') as fout:\n        reader = csv.DictReader(fin)\n        writer = csv.DictWriter(fout, fieldnames=reader.fieldnames)\n        writer.writeheader()\n        for row in reader:\n            if row[column] == value:\n                writer.writerow(row)",
+    "hints": [
+      "Use csv.DictReader to access columns by name"
+    ]
+  },
+  {
+    "id": "pkg_021",
+    "task_type": "packaging",
+    "difficulty": "medium",
+    "description": "# Fix Wrong License Format\n\nThe license field uses incorrect format. PEP 639 defines the modern way to express a license. Fix the `pyproject.toml` to use the SPDX license expression format.\n\n```toml\n[project]\nname = \"licensed\"\nversion = \"1.0.0\"\ndescription = \"Fix my license\"\n\n[project.license]\nfile = \"LICENSE\"\n```\n\nReplace with `license = \"Apache-2.0\"` as a simple SPDX expression string in the `[project]` table.",
+    "starter_code": "def create_config():\n    # Return the corrected pyproject.toml as a string\n    pass",
+    "test_code": "import tomllib\ndef check():\n    result = create_config()\n    assert isinstance(result, str), \"create_config must return a string\"\n    data = tomllib.loads(result)\n    lic = data[\"project\"][\"license\"]\n    assert lic == \"Apache-2.0\", f\"Expected SPDX string 'Apache-2.0', got {lic}\"\n    return True\ncheck()",
+    "solution": "def create_config():\n    return \"\"\"[project]\nname = \"licensed\"\nversion = \"1.0.0\"\ndescription = \"Fix my license\"\nlicense = \"Apache-2.0\"\n\"\"\"",
+    "hints": [
+      "PEP 639 uses a simple SPDX expression string for the license field."
+    ]
+  },
+  {
+    "id": "pkg_030",
+    "task_type": "packaging",
+    "difficulty": "hard",
+    "description": "# Fix Multiple Packaging Errors\n\nThe following `pyproject.toml` has multiple errors. Fix them all:\n1. Build backend should be setuptools not poetry\n2. Missing `requires` in `[build-system]`\n3. `authors` should be a list of tables, not a string\n4. `license` should be SPDX string not a dict\n5. `classifiers` should be a list of strings, not a dict\n6. Missing `requires-python`\n7. Entry point format is wrong (should be `module:function`)\n\n```toml\n[build-system]\nbuild-backend = \"poetry.core.masonry.api\"\n\n[project]\nname = \"broken\"\nversion = \"1.0.0\"\ndescription = \"Full of errors\"\nauthors = \"John Doe <john@example.com>\"\nlicense = {text = \"MIT\"}\nclassifiers = {status = \"Beta\"}\nscripts = {broken = \"broken_main\"}\n```",
+    "starter_code": "def create_config():\n    # Return the corrected pyproject.toml as a string\n    pass",
+    "test_code": "import tomllib\ndef check():\n    result = create_config()\n    assert isinstance(result, str), \"create_config must return a string\"\n    data = tomllib.loads(result)\n    assert \"setuptools>=69.0\" in data[\"build-system\"][\"requires\"]\n    assert data[\"build-system\"][\"build-backend\"] == \"setuptools.backends._legacy:_Backend\"\n    assert isinstance(data[\"project\"][\"authors\"], list)\n    assert data[\"project\"][\"license\"] == \"MIT\"\n    assert isinstance(data[\"project\"][\"classifiers\"], list)\n    assert data[\"project\"][\"requires-python\"]\n    assert \":\" in data[\"project\"][\"scripts\"][\"broken\"]\n    return True\ncheck()",
+    "solution": "def create_config():\n    return \"\"\"[build-system]\nrequires = [\"setuptools>=69.0\"]\nbuild-backend = \"setuptools.backends._legacy:_Backend\"\n\n[project]\nname = \"broken\"\nversion = \"1.0.0\"\ndescription = \"Full of errors\"\nauthors = [{name = \"John Doe\", email = \"john@example.com\"}]\nlicense = \"MIT\"\nclassifiers = [\"Development Status :: 4 - Beta\"]\nrequires-python = \">=3.9\"\nscripts = {broken = \"broken.main:main\"}\n\"\"\"",
+    "hints": [
+      "Fix each error: build-system requires, authors as list of tables, license as SPDX string, classifiers as list of strings, requires-python, and script entry point format."
+    ]
+  },
+  {
+    "id": "pkg_020",
+    "task_type": "packaging",
+    "difficulty": "medium",
+    "description": "# Version Management with Single Source of Truth\n\nConfigure the package to use a single source of truth for versioning. The version should be defined in `pyproject.toml` and read at runtime using `importlib.metadata`. The `__init__.py` should read the version.\n\nWrite two files as the solution, separated by `\\n---FILE2---\\n`:\n1. `pyproject.toml` with version = \"3.2.1\" in `[project]`\n2. `src/myapp/__init__.py` that reads the version using `importlib.metadata`",
+    "starter_code": "def create_files():\n    # Return pyproject.toml + src/myapp/__init__.py separated by \\n---FILE2---\\n\n    pass",
+    "test_code": "import tomllib\ndef check():\n    result = create_files()\n    assert isinstance(result, str), \"create_files must return a string\"\n    parts = result.split('\\n---FILE2---\\n')\n    assert len(parts) == 2, \"Solution must contain two files separated by ---FILE2---\"\n    toml_str, init_str = parts\n    data = tomllib.loads(toml_str)\n    assert data[\"project\"][\"version\"] == \"3.2.1\"\n    assert \"importlib.metadata\" in init_str\n    assert \"__version__\" in init_str\n    return True\ncheck()",
+    "solution": "def create_files():\n    return \"\"\"[build-system]\nrequires = [\"setuptools>=69.0\"]\nbuild-backend = \"setuptools.backends._legacy:_Backend\"\n\n[project]\nname = \"myapp\"\nversion = \"3.2.1\"\ndescription = \"An app with managed versioning\"\n---FILE2---\nfrom importlib.metadata import version as _get_version\n\n__version__ = _get_version(\"myapp\")\n\"\"\"",
+    "hints": [
+      "Use importlib.metadata.version() to read the version at runtime from the installed package metadata."
+    ]
+  },
+  {
+    "id": "pkg_009",
+    "task_type": "packaging",
+    "difficulty": "medium",
+    "description": "# Fix Incorrect Build System\n\nThe build system table has errors. The `requires` list uses the wrong package name and the build-backend path is incorrect.\n\n```toml\n[build-system]\nrequires = [\"pip>=23.0\"]\nbuild-backend = \"setuptools.config\"\n\n[project]\nname = \"fixbuild\"\nversion = \"1.0.0\"\ndescription = \"Fix the build system\"\n```\n\nCorrect the build system to use `setuptools>=69.0` and `setuptools.backends._legacy:_Backend`.",
+    "starter_code": "def create_config():\n    # Return the corrected pyproject.toml as a string\n    pass",
+    "test_code": "import tomllib\ndef check():\n    result = create_config()\n    assert isinstance(result, str), \"create_config must return a string\"\n    data = tomllib.loads(result)\n    assert \"setuptools>=69.0\" in data[\"build-system\"][\"requires\"]\n    assert data[\"build-system\"][\"build-backend\"] == \"setuptools.backends._legacy:_Backend\"\n    return True\ncheck()",
+    "solution": "def create_config():\n    return \"\"\"[build-system]\nrequires = [\"setuptools>=69.0\"]\nbuild-backend = \"setuptools.backends._legacy:_Backend\"\n\n[project]\nname = \"fixbuild\"\nversion = \"1.0.0\"\ndescription = \"Fix the build system\"\n\"\"\"",
+    "hints": [
+      "The build requirement should be setuptools, not pip. The backend path is setuptools.backends._legacy:_Backend."
+    ]
+  },
+  {
+    "id": "perf_044",
+    "task_type": "performance",
+    "difficulty": "hard",
+    "description": "This function processes items from a large dataset one by one with I/O:\n\n```python\ndef process_items(items):\n    results = []\n    for item in items:\n        result = expensive_compute(item)\n        results.append(result)\n    return results\n```\n\nWhere `expensive_compute` is CPU-bound. Optimize using concurrent.futures.ThreadPoolExecutor or ProcessPoolExecutor for parallel computation.",
+    "starter_code": "",
+    "test_code": "import time\nfrom concurrent.futures import ProcessPoolExecutor\n\ndef expensive_compute(x):\n    return x * x + x * 2\n\ndef process_items(items):\n    results = []\n    for item in items:\n        result = expensive_compute(item)\n        results.append(result)\n    return results\n\nitems = list(range(1000))\nexpected = process_items(items)\n\nfrom concurrent.futures import ThreadPoolExecutor\n\ndef process_items_parallel(items):\n    with ThreadPoolExecutor(max_workers=4) as executor:\n        return list(executor.map(expensive_compute, items))\n\nstart = time.time()\nr = process_items_parallel(items)\nelapsed = time.time() - start\nassert r == expected\nassert elapsed < 10.0, f\"Took {elapsed:.3f}s\" ",
+    "solution": "from concurrent.futures import ThreadPoolExecutor\n\ndef process_items(items):\n    with ThreadPoolExecutor() as executor:\n        return list(executor.map(expensive_compute, items))",
+    "hints": [
+      "ThreadPoolExecutor distributes work across multiple threads"
+    ]
+  },
+  {
+    "id": "perf_059",
+    "task_type": "performance",
+    "difficulty": "expert",
+    "description": "This function computes the maximum flow using naive DFS augmentation:\n\n```python\ndef max_flow(graph, source, sink):\n    n = len(graph)\n    flow = 0\n    while True:\n        visited = [False] * n\n        path = dfs(graph, source, sink, visited, float('inf'))\n        if path == 0:\n            break\n        flow += path\n    return flow\n\ndef dfs(graph, u, sink, visited, flow):\n    if u == sink:\n        return flow\n    visited[u] = True\n    for v in range(len(graph)):\n        if not visited[v] and graph[u][v] > 0:\n            pushed = dfs(graph, v, sink, visited, min(flow, graph[u][v]))\n            if pushed > 0:\n                graph[u][v] -= pushed\n                graph[v][u] += pushed\n                return pushed\n    return 0\n```\n\nOptimize using BFS (Edmonds-Karp) or Dinic's algorithm for better complexity.",
+    "starter_code": "",
+    "test_code": "import time\nfrom collections import deque\n\ndef max_flow(graph, source, sink):\n    n = len(graph)\n    residual = [row[:] for row in graph]\n    max_flow_val = 0\n    while True:\n        parent = [-1] * n\n        parent[source] = source\n        queue = deque([source])\n        while queue:\n            u = queue.popleft()\n            for v in range(n):\n                if parent[v] == -1 and residual[u][v] > 0:\n                    parent[v] = u\n                    queue.append(v)\n        if parent[sink] == -1:\n            break\n        path_flow = float('inf')\n        v = sink\n        while v != source:\n            u = parent[v]\n            path_flow = min(path_flow, residual[u][v])\n            v = u\n        v = sink\n        while v != source:\n            u = parent[v]\n            residual[u][v] -= path_flow\n            residual[v][u] += path_flow\n            v = u\n        max_flow_val += path_flow\n    return max_flow_val\n\ngraph = [\n    [0, 16, 13, 0, 0, 0],\n    [0, 0, 10, 12, 0, 0],\n    [0, 0, 0, 0, 14, 0],\n    [0, 0, 0, 0, 0, 20],\n    [0, 0, 0, 0, 0, 4],\n    [0, 0, 0, 0, 0, 0],\n]\nassert max_flow(graph, 0, 5) == 16\n\nn = 200\ngraph2 = [[0] * n for _ in range(n)]\nfor i in range(n - 1):\n    graph2[i][i + 1] = 100\n    graph2[i + 1][i] = 100\nstart = time.time()\nr = max_flow(graph2, 0, n - 1)\nelapsed = time.time() - start\nassert r == 100\nassert elapsed < 5.0, f\"Took {elapsed:.3f}s\" ",
+    "solution": "from collections import deque\n\ndef max_flow(graph, source, sink):\n    n = len(graph)\n    residual = [row[:] for row in graph]\n    total = 0\n    while True:\n        parent = [-1] * n\n        parent[source] = source\n        q = deque([source])\n        while q:\n            u = q.popleft()\n            for v in range(n):\n                if parent[v] == -1 and residual[u][v] > 0:\n                    parent[v] = u\n                    q.append(v)\n        if parent[sink] == -1:\n            break\n        path_flow = float('inf')\n        v = sink\n        while v != source:\n            u = parent[v]\n            path_flow = min(path_flow, residual[u][v])\n            v = u\n        v = sink\n        while v != source:\n            u = parent[v]\n            residual[u][v] -= path_flow\n            residual[v][u] += path_flow\n            v = u\n        total += path_flow\n    return total",
+    "hints": [
+      "BFS-based Edmonds-Karp finds augmenting paths in O(VE²) time"
+    ]
+  },
+  {
+    "id": "perf_022",
+    "task_type": "performance",
+    "difficulty": "medium",
+    "description": "This function computes moving averages of a window size k:\n\n```python\ndef moving_average(lst, k):\n    result = []\n    for i in range(len(lst) - k + 1):\n        window = lst[i:i+k]\n        result.append(sum(window) / k)\n    return result\n```\n\nEach window recomputes the sum from scratch. Optimize using a sliding window.",
+    "starter_code": "",
+    "test_code": "import time\n\nassert moving_average([1, 2, 3, 4, 5], 3) == [2.0, 3.0, 4.0]\nassert moving_average([1, 2], 1) == [1.0, 2.0]\n\nbig = list(range(100000))\nstart = time.time()\nr = moving_average(big, 100)\nelapsed = time.time() - start\nassert len(r) == 99901\nassert elapsed < 2.0, f\"Took {elapsed:.3f}s\" ",
+    "solution": "def moving_average(lst, k):\n    if k == 0:\n        return []\n    window_sum = sum(lst[:k])\n    result = [window_sum / k]\n    for i in range(k, len(lst)):\n        window_sum += lst[i] - lst[i - k]\n        result.append(window_sum / k)\n    return result",
+    "hints": [
+      "Maintain a running sum and subtract the element leaving the window"
+    ]
+  },
+  {
+    "id": "perf_046",
+    "task_type": "performance",
+    "difficulty": "hard",
+    "description": "This function computes the shortest path in an unweighted graph using BFS but recreates the graph at each step:\n\n```python\ndef shortest_path_bfs(edges, start, end):\n    graph = {}\n    for u, v in edges:\n        graph.setdefault(u, []).append(v)\n        graph.setdefault(v, []).append(u)\n    from collections import deque\n    queue = deque([(start, 0)])\n    visited = {start}\n    while queue:\n        node, dist = queue.popleft()\n        if node == end:\n            return dist\n        for neighbor in graph.get(node, []):\n            if neighbor not in visited:\n                visited.add(neighbor)\n                queue.append((neighbor, dist + 1))\n    return -1\n```\n\nThe graph construction is fine, but optimize by pre-building the adjacency list once and avoiding setdefault in hot paths.",
+    "starter_code": "",
+    "test_code": "import time\n\nedges = [(i, i+1) for i in range(9999)]\nassert shortest_path_bfs(edges, 0, 9999) == 9999\nassert shortest_path_bfs(edges, 5, 10) == 5\n\n# Diamond graph\nedges2 = [(0,1),(0,2),(1,3),(2,3),(3,4)]\nassert shortest_path_bfs(edges2, 0, 4) == 3\n\nstart = time.time()\nfor _ in range(100):\n    shortest_path_bfs(edges, 0, 9999)\nelapsed = time.time() - start\nassert elapsed < 10.0, f\"Took {elapsed:.3f}s\" ",
+    "solution": "from collections import deque\nfrom collections import defaultdict\n\ndef shortest_path_bfs(edges, start, end):\n    graph = defaultdict(list)\n    for u, v in edges:\n        graph[u].append(v)\n        graph[v].append(u)\n    queue = deque([(start, 0)])\n    visited = {start}\n    while queue:\n        node, dist = queue.popleft()\n        if node == end:\n            return dist\n        for neighbor in graph[node]:\n            if neighbor not in visited:\n                visited.add(neighbor)\n                queue.append((neighbor, dist + 1))\n    return -1",
+    "hints": [
+      "defaultdict eliminates setdefault overhead; direct dict access is faster"
+    ]
+  },
+  {
+    "id": "perf_014",
+    "task_type": "performance",
+    "difficulty": "medium",
+    "description": "This function processes items from a file-like source in memory all at once:\n\n```python\ndef process_large_source(lines):\n    data = []\n    for line in lines:\n        data.append(line.strip().upper())\n    total = 0\n    for d in data:\n        if d.startswith(\"A\"):\n            total += len(d)\n    return total\n```\n\nIf `lines` is an iterator over millions of items, this loads everything into memory. Optimize using a generator to process lazily.",
+    "starter_code": "",
+    "test_code": "import time\n\ndef fake_source(n):\n    for i in range(n):\n        yield f\"item_{i % 100}_data\"\n\nstart = time.time()\nr = process_large_source(fake_source(200000))\nelapsed = time.time() - start\nassert isinstance(r, int)\nassert elapsed < 3.0, f\"Took {elapsed:.3f}s\" ",
+    "solution": "def process_large_source(lines):\n    return sum(len(line.strip().upper()) for line in lines if line.strip().upper().startswith(\"A\"))",
+    "hints": [
+      "Use a generator expression to avoid building the intermediate list in memory"
+    ]
+  },
+  {
+    "id": "perf_039",
+    "task_type": "performance",
+    "difficulty": "medium",
+    "description": "This function computes the longest palindromic substring by checking all substrings:\n\n```python\ndef longest_palindrome(s):\n    best = \"\"\n    for i in range(len(s)):\n        for j in range(i + 1, len(s) + 1):\n            sub = s[i:j]\n            if sub == sub[::-1] and len(sub) > len(best):\n                best = sub\n    return best\n```\n\nOptimize using expand-around-center for O(n²) time without substring copies.",
+    "starter_code": "",
+    "test_code": "import time\n\nassert longest_palindrome(\"babad\") in [\"bab\", \"aba\"]\nassert longest_palindrome(\"cbbd\") == \"bb\"\nassert longest_palindrome(\"a\") == \"a\"\n\nbig = \"a\" * 1000 + \"b\" + \"a\" * 1000\nstart = time.time()\nr = longest_palindrome(big)\nelapsed = time.time() - start\nassert r == big, f\"Whole string is a palindrome, got len={len(r)}\"\nassert elapsed < 3.0, f\"Took {elapsed:.3f}s\" ",
+    "solution": "def longest_palindrome(s):\n    if not s:\n        return \"\"\n    best_start, best_len = 0, 1\n\n    def expand(l, r):\n        while l >= 0 and r < len(s) and s[l] == s[r]:\n            l -= 1\n            r += 1\n        return l + 1, r - l - 1\n\n    for i in range(len(s)):\n        s1, l1 = expand(i, i)\n        s2, l2 = expand(i, i + 1)\n        if l1 > best_len:\n            best_start, best_len = s1, l1\n        if l2 > best_len:\n            best_start, best_len = s2, l2\n    return s[best_start:best_start + best_len]",
+    "hints": [
+      "Expand from each center to find palindromes without creating substrings"
+    ]
+  },
+  {
+    "id": "refactor_049",
+    "task_type": "refactoring",
+    "difficulty": "medium",
+    "description": "Old-style % and .format() string formatting.\nORIGINAL:\n```python\ndef format_user(user):\n    return 'User: %s (age: %d)' % (user['name'], user['age'])\ndef format_address(addr):\n    return '{street}, {city}, {state} {zip}'.format(\n        street=addr['street'], city=addr['city'],\n        state=addr['state'], zip=addr['zip'])\n```\nModernize to use f-strings.\n",
+    "starter_code": "",
+    "test_code": "assert format_user({'name': 'Alice', 'age': 30}) == 'User: Alice (age: 30)'\nassert format_address({'street': '123 Main', 'city': 'Springfield', 'state': 'IL', 'zip': '62704'}) == '123 Main, Springfield, IL 62704'\n",
+    "solution": "def format_user(user):\n    return f\"User: {user['name']} (age: {user['age']})\"\n\ndef format_address(addr):\n    return f\"{addr['street']}, {addr['city']}, {addr['state']} {addr['zip']}\"\n",
+    "hints": [
+      "Replace %s/%d and .format() with f-strings."
+    ]
+  },
+  {
+    "id": "refactor_014",
+    "task_type": "refactoring",
+    "difficulty": "easy",
+    "description": "Check if a character is a vowel using if/elif chain.\nORIGINAL:\n```python\ndef is_vowel(ch):\n    ch = ch.lower()\n    if ch == 'a': return True\n    elif ch == 'e': return True\n    elif ch == 'i': return True\n    elif ch == 'o': return True\n    elif ch == 'u': return True\n    else: return False\n```\nReplace with a set membership check.\n",
+    "starter_code": "",
+    "test_code": "assert is_vowel('a') is True\nassert is_vowel('E') is True\nassert is_vowel('z') is False\nassert is_vowel('U') is True\nassert is_vowel('b') is False\n",
+    "solution": "def is_vowel(ch):\n    return ch.lower() in {'a', 'e', 'i', 'o', 'u'}\n",
+    "hints": [
+      "Use 'in' with a set of vowel characters."
+    ]
+  },
+  {
+    "id": "refactor_021",
+    "task_type": "refactoring",
+    "difficulty": "medium",
+    "description": "A function collects all matching items into a list, but the caller only iterates once.\nORIGINAL:\n```python\ndef large_even_numbers(n):\n    result = []\n    for i in range(n):\n        if i % 2 == 0 and i > 1000:\n            result.append(i)\n    return result\n```\nRefactor to yield values lazily with a generator.\n",
+    "starter_code": "",
+    "test_code": "gen = large_even_numbers(1010)\nassert list(gen) == list(range(1002, 1010, 2))\ngen = large_even_numbers(1001)\nassert list(gen) == []\n",
+    "solution": "def large_even_numbers(n):\n    for i in range(n):\n        if i % 2 == 0 and i > 1000:\n            yield i\n",
+    "hints": [
+      "Replace 'return result' with 'yield' and remove the list."
+    ]
+  },
+  {
+    "id": "refactor_035",
+    "task_type": "refactoring",
+    "difficulty": "medium",
+    "description": "Check for key existence before accessing.\nORIGINAL:\n```python\ndef safe_divide(data, num_key, den_key):\n    if num_key in data and den_key in data:\n        num, den = data[num_key], data[den_key]\n        if den != 0: return num / den\n    return None\n```\nRefactor using try/except (EAFP style).\n",
+    "starter_code": "",
+    "test_code": "assert safe_divide({'a': 10, 'b': 2}, 'a', 'b') == 5.0\nassert safe_divide({'a': 10}, 'a', 'b') is None\nassert safe_divide({'a': 10, 'b': 0}, 'a', 'b') is None\nassert safe_divide({}, 'a', 'b') is None\n",
+    "solution": "def safe_divide(data, num_key, den_key):\n    try:\n        return data[num_key] / data[den_key]\n    except (KeyError, ZeroDivisionError):\n        return None\n",
+    "hints": [
+      "Wrap the access in a try block.",
+      "Catch KeyError and ZeroDivisionError."
+    ]
+  },
+  {
+    "id": "refactor_032",
+    "task_type": "refactoring",
+    "difficulty": "medium",
+    "description": "A class manually calls multiple handler functions.\nORIGINAL:\n```python\nclass OrderSystem:\n    def __init__(self): self.handlers = []\n    def register(self, handler): self.handlers.append(handler)\n    def place_order(self, order):\n        for h in self.handlers: h(order)\n```\nFormalize the observer pattern.\n",
+    "starter_code": "",
+    "test_code": "sys2 = OrderSystem()\nresults = []\nsys2.subscribe(lambda o: results.append(f'email:{o}'))\nsys2.subscribe(lambda o: results.append(f'sms:{o}'))\nsys2.place_order('widget')\nassert results == ['email:widget', 'sms:widget']\n",
+    "solution": "class OrderSystem:\n    def __init__(self): self._observers = []\n    def subscribe(self, observer): self._observers.append(observer)\n    def unsubscribe(self, observer): self._observers.remove(observer)\n    def notify(self, event):\n        for obs in self._observers: obs(event)\n    def place_order(self, order): self.notify(order)\n",
+    "hints": [
+      "Rename register to subscribe.",
+      "Add unsubscribe for completeness."
+    ]
+  },
+  {
+    "id": "refactor_053",
+    "task_type": "refactoring",
+    "difficulty": "hard",
+    "description": "A TCP connection class has a state field checked everywhere.\nORIGINAL:\n```python\nclass TCPConnection:\n    def __init__(self): self.state = 'closed'; self.buffer = ''\n    def open(self):\n        if self.state == 'closed': self.state = 'open'; return 'Connection opened'\n        raise RuntimeError(f'Cannot open from {self.state}')\n    def send(self, data):\n        if self.state == 'open': self.buffer += data; return f'Sent {len(data)} bytes'\n        raise RuntimeError(f'Cannot send from {self.state}')\n    def close(self):\n        if self.state == 'open': self.state = 'closed'; self.buffer = ''; return 'Connection closed'\n        raise RuntimeError(f'Cannot close from {self.state}')\n```\nRefactor using the State pattern.\n",
+    "starter_code": "",
+    "test_code": "conn = TCPConnection()\nassert conn.open() == 'Connection opened'\nassert conn.send('hello') == 'Sent 5 bytes'\nassert conn.close() == 'Connection closed'\ntry:\n    conn.send('fail')\n    assert False\nexcept RuntimeError:\n    pass\n",
+    "solution": "class ClosedState:\n    def open(self, conn): conn.state = OpenState(); return 'Connection opened'\n    def send(self, conn, data): raise RuntimeError('Cannot send from closed')\n    def close(self, conn): raise RuntimeError('Cannot close from closed')\nclass OpenState:\n    def open(self, conn): raise RuntimeError('Cannot open from open')\n    def send(self, conn, data): conn.buffer += data; return f'Sent {len(data)} bytes'\n    def close(self, conn): conn.state = ClosedState(); conn.buffer = ''; return 'Connection closed'\nclass TCPConnection:\n    def __init__(self): self.state = ClosedState(); self.buffer = ''\n    def open(self): return self.state.open(self)\n    def send(self, data): return self.state.send(self, data)\n    def close(self): return self.state.close(self)\n",
+    "hints": [
+      "Each state is a class with methods for every action.",
+      "Transitions replace the state object on the connection."
+    ]
+  },
+  {
+    "id": "refactor_043",
+    "task_type": "refactoring",
+    "difficulty": "medium",
+    "description": "Pass around many configuration parameters as individual arguments.\nORIGINAL:\n```python\ndef connect(host, port, user, password, db, timeout=30, ssl=True):\n    return f'Connected to {user}@{host}:{port}/{db} timeout={timeout} ssl={ssl}'\ndef query(conn_str, sql, fetch_size=1000, readonly=False):\n    return f'{conn_str} | {sql} | size={fetch_size} | ro={readonly}'\n```\nGroup config into a dataclass.\n",
+    "starter_code": "",
+    "test_code": "cfg = DBConfig(host='localhost', port=5432, user='admin', password='s3cret', db='mydb')\nresult = connect(cfg)\nassert 'localhost' in result and 'admin' in result\nqcfg = QueryConfig(fetch_size=500, readonly=True)\nresult2 = query(result, 'SELECT 1', qcfg)\nassert 'size=500' in result2 and 'ro=True' in result2\n",
+    "solution": "from dataclasses import dataclass\n@dataclass\nclass DBConfig:\n    host: str; port: int; user: str; password: str; db: str\n    timeout: int = 30; ssl: bool = True\n@dataclass\nclass QueryConfig:\n    fetch_size: int = 1000; readonly: bool = False\ndef connect(cfg: DBConfig):\n    return f'Connected to {cfg.user}@{cfg.host}:{cfg.port}/{cfg.db} timeout={cfg.timeout} ssl={cfg.ssl}'\ndef query(conn_str, sql, cfg: QueryConfig = None):\n    if cfg is None: cfg = QueryConfig()\n    return f'{conn_str} | {sql} | size={cfg.fetch_size} | ro={cfg.readonly}'\n",
+    "hints": [
+      "Use @dataclass with default values for optional fields.",
+      "Replace positional args with the config object."
+    ]
+  },
+  {
+    "id": "sec_043",
+    "task_type": "security",
+    "difficulty": "hard",
+    "description": "# Race Condition in File Operations\n\nA function reads a file, modifies it, and writes it back without locking, creating a TOCTOU race condition.\n\n```python\ndef increment_counter(filepath):\n    with open(filepath, 'r') as f:\n        count = int(f.read().strip())\n    count += 1\n    with open(filepath, 'w') as f:\n        f.write(str(count))\n```\n\nUse file locking to prevent race conditions.",
+    "starter_code": "def increment_counter(filepath):\n    pass",
+    "test_code": "def test():\n    import tempfile, os\n    with tempfile.NamedTemporaryFile(mode='w', suffix='.txt', delete=False) as f:\n        f.write('0')\n        path = f.name\n    try:\n        for _ in range(10):\n            increment_counter(path)\n        with open(path) as f:\n            assert f.read().strip() == '10'\n    finally:\n        os.unlink(path)\n\ntest()",
+    "solution": "import os\nimport platform\n\nif platform.system() == 'Windows':\n    import msvcrt\n    def _lock_file(fd):\n        msvcrt.locking(fd, msvcrt.LK_LOCK, 1)\n    def _unlock_file(fd):\n        msvcrt.locking(fd, msvcrt.LK_UNLCK, 1)\nelse:\n    import fcntl\n    def _lock_file(fd):\n        fcntl.flock(fd, fcntl.LOCK_EX)\n    def _unlock_file(fd):\n        fcntl.flock(fd, fcntl.LOCK_UN)\n\ndef increment_counter(filepath):\n    fd = os.open(filepath, os.O_RDWR | os.O_CREAT)\n    try:\n        _lock_file(fd)\n        with os.fdopen(fd, 'r+') as f:\n            count = int(f.read().strip() or '0')\n            count += 1\n            f.seek(0)\n            f.truncate()\n            f.write(str(count))\n    finally:\n        try:\n            _unlock_file(fd)\n        except Exception:\n            pass\n        try:\n            os.close(fd)\n        except Exception:\n            pass",
+    "hints": [
+      "Use os.open with O_RDWR, fcntl.flock with LOCK_EX, and os.fdopen for safe file handling."
+    ]
+  },
+  {
+    "id": "sec_049",
+    "task_type": "security",
+    "difficulty": "expert",
+    "description": "# Secure Multi-Party Computation - Secret Sharing\n\nImplement Shamir's Secret Sharing to split a secret into N shares where any K shares can reconstruct it.\n\n```python\ndef split_secret(secret, n_shares, threshold):\n    pass  # Not implemented\n\ndef reconstruct_secret(shares):\n    pass  # Not implemented\n```\n\nUse Lagrange interpolation over GF(p) for a 256-bit prime.",
+    "starter_code": "def split_secret(secret_int, n_shares, threshold):\n    pass\n\ndef reconstruct_secret(shares):\n    pass",
+    "test_code": "def test():\n    secret = 12345678901234567890\n    shares = split_secret(secret, 5, 3)\n    assert len(shares) == 5\n    rec = reconstruct_secret(shares[:3])\n    assert rec == secret\n    rec2 = reconstruct_secret(shares[1:4])\n    assert rec2 == secret\n    rec3 = reconstruct_secret(shares[2:])\n    assert rec3 == secret\n\ntest()",
+    "solution": "import secrets\n\nPRIME = 2**256 - 189\n\ndef split_secret(secret_int, n_shares, threshold):\n    if not (0 <= secret_int < PRIME):\n        raise ValueError(\"Secret out of range\")\n    coefficients = [secret_int] + [secrets.randbelow(PRIME) for _ in range(threshold - 1)]\n    shares = []\n    for i in range(1, n_shares + 1):\n        y = 0\n        for j, coeff in enumerate(coefficients):\n            y = (y + coeff * pow(i, j, PRIME)) % PRIME\n        shares.append((i, y))\n    return shares\n\ndef reconstruct_secret(shares):\n    k = len(shares)\n    secret = 0\n    for i, (xi, yi) in enumerate(shares):\n        num = 1\n        den = 1\n        for j, (xj, _) in enumerate(shares):\n            if i != j:\n                num = (num * (-xj)) % PRIME\n                den = (den * (xi - xj)) % PRIME\n        lagrange = (num * pow(den, -1, PRIME)) % PRIME\n        secret = (secret + yi * lagrange) % PRIME\n    return secret",
+    "hints": [
+      "Generate random coefficients, evaluate polynomial at x=1..n, use Lagrange interpolation for reconstruction."
+    ]
+  },
+  {
+    "id": "sec_033",
+    "task_type": "security",
+    "difficulty": "medium",
+    "description": "# HTTP Security Headers\n\nA function builds response headers but misses important security headers.\n\n```python\ndef build_response_headers(content_type='text/html'):\n    return {'Content-Type': content_type}\n```\n\nAdd X-Content-Type-Options, X-Frame-Options, X-XSS-Protection, Content-Security-Policy, and Strict-Transport-Security.",
+    "starter_code": "def build_response_headers(content_type='text/html'):\n    pass",
+    "test_code": "def test():\n    h = build_response_headers()\n    assert h['X-Content-Type-Options'] == 'nosniff'\n    assert h['X-Frame-Options'] == 'DENY'\n    assert h['X-XSS-Protection'] == '1; mode=block'\n    assert 'default-src' in h['Content-Security-Policy']\n    assert 'max-age' in h['Strict-Transport-Security']\n\ntest()",
+    "solution": "def build_response_headers(content_type='text/html'):\n    return {\n        'Content-Type': content_type,\n        'X-Content-Type-Options': 'nosniff',\n        'X-Frame-Options': 'DENY',\n        'X-XSS-Protection': '1; mode=block',\n        'Content-Security-Policy': \"default-src 'self'\",\n        'Strict-Transport-Security': 'max-age=31536000; includeSubDomains',\n    }",
+    "hints": [
+      "Include all standard security headers in the returned dictionary."
+    ]
+  },
+  {
+    "id": "sec_020",
+    "task_type": "security",
+    "difficulty": "medium",
+    "description": "# Request Signing\n\nAn API client sends requests without signing them. Implement HMAC-SHA256 request signing.\n\n```python\ndef sign_request(method, path, body, secret):\n    # No signing\n    return {\"method\": method, \"path\": path, \"body\": body}\n```\n\nCreate a signature from method+path+body using HMAC-SHA256 and return it in headers.",
+    "starter_code": "def sign_request(method, path, body, secret):\n    pass",
+    "test_code": "import hmac\nimport hashlib\nimport time\n\ndef test():\n    secret = \"my_secret_key\"\n    result = sign_request(\"POST\", \"/api/data\", '{\"a\":1}', secret)\n    assert \"X-Signature\" in result[\"headers\"]\n    assert \"X-Timestamp\" in result[\"headers\"]\n    timestamp = result[\"headers\"][\"X-Timestamp\"]\n    message = \"POST\" + chr(10) + \"/api/data\" + chr(10) + '{\"a\":1}' + chr(10) + timestamp\n    expected = hmac.new(secret.encode(), message.encode(), hashlib.sha256).hexdigest()\n    assert result[\"headers\"][\"X-Signature\"] == expected\n    result2 = sign_request(\"POST\", \"/api/data\", '{\"a\":1}', \"wrong_key\")\n    assert result2[\"headers\"][\"X-Signature\"] != expected\n\ntest()",
+    "solution": "import hmac\nimport hashlib\nimport time\n\ndef sign_request(method, path, body, secret):\n    timestamp = str(int(time.time()))\n    message = method + '\\n' + path + '\\n' + body + '\\n' + timestamp\n    sig = hmac.new(secret.encode(), message.encode(), hashlib.sha256).hexdigest()\n    return {\n        \"method\": method,\n        \"path\": path,\n        \"body\": body,\n        \"headers\": {\n            \"X-Signature\": sig,\n            \"X-Timestamp\": timestamp,\n        }\n    }",
+    "hints": [
+      "Create message string from method+path+body+timestamp, sign with hmac.new."
+    ]
+  },
+  {
+    "id": "sec_047",
+    "task_type": "security",
+    "difficulty": "hard",
+    "description": "# Secure Session Management\n\nA session manager stores sessions in memory with no expiration or rotation.\n\n```python\nclass SessionManager:\n    def __init__(self):\n        self.sessions = {}\n\n    def create(self, user_id):\n        import random\n        token = str(random.randint(0, 99999999))\n        self.sessions[token] = user_id\n        return token\n\n    def validate(self, token):\n        return self.sessions.get(token)\n```\n\nImplement: use secrets for token generation, add expiration, support session rotation.",
+    "starter_code": "class SessionManager:\n    def __init__(self):\n        self.sessions = {}\n        self.timeouts = {}",
+    "test_code": "def test():\n    import time\n    sm = SessionManager(timeout=1)\n    token = sm.create(\"user1\")\n    assert len(token) > 20\n    assert sm.validate(token) == \"user1\"\n    sm.delete(token)\n    assert sm.validate(token) is None\n    token2 = sm.create(\"user2\")\n    assert sm.validate(token2) == \"user2\"\n    time.sleep(1.1)\n    assert sm.validate(token2) is None\n    token3 = sm.create(\"user3\")\n    new_token = sm.rotate(token3)\n    assert new_token is not None\n    assert new_token != token3\n    assert sm.validate(new_token) == \"user3\"\n    assert sm.validate(token3) is None\n\ntest()",
+    "solution": "import secrets\nimport time\n\nclass SessionManager:\n    def __init__(self, timeout=3600):\n        self.sessions = {}\n        self.timeouts = {}\n        self.timeout = timeout\n\n    def create(self, user_id):\n        token = secrets.token_urlsafe(32)\n        self.sessions[token] = user_id\n        self.timeouts[token] = time.time() + self.timeout\n        return token\n\n    def validate(self, token):\n        if token not in self.sessions:\n            return None\n        if time.time() > self.timeouts[token]:\n            self.delete(token)\n            return None\n        return self.sessions[token]\n\n    def rotate(self, old_token):\n        user_id = self.validate(old_token)\n        if user_id is None:\n            return None\n        self.delete(old_token)\n        return self.create(user_id)\n\n    def delete(self, token):\n        self.sessions.pop(token, None)\n        self.timeouts.pop(token, None)",
+    "hints": [
+      "Use secrets.token_urlsafe, track expiry timestamps, rotate by deleting old and creating new."
+    ]
+  },
+  {
+    "id": "test_025",
+    "task_type": "testing",
+    "difficulty": "medium",
+    "description": "Write tests for the `FileManager` using `tmp_path` fixture:\n\n```python\nimport os\n\nclass FileManager:\n    def __init__(self, base_dir):\n        self.base_dir = base_dir\n    def write(self, filename, content):\n        path = os.path.join(self.base_dir, filename)\n        with open(path, 'w') as f:\n            f.write(content)\n        return path\n    def read(self, filename):\n        path = os.path.join(self.base_dir, filename)\n        with open(path, 'r') as f:\n            return f.read()\n    def exists(self, filename):\n        return os.path.exists(os.path.join(self.base_dir, filename))\n```\n\nUse pytest's `tmp_path` fixture for file I/O tests.",
+    "starter_code": "",
+    "test_code": "import ast\n\ndef check(solution):\n    tree = ast.parse(solution)\n    func_defs = [n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef) and n.name.startswith('test_')]\n    assert len(func_defs) >= 3, f\"Expected at least 3 test functions, got {len(func_defs)}\"\n    assert 'tmp_path' in solution, \"Solution must use tmp_path fixture\"\n    assert 'FileManager(' in solution, \"Solution must instantiate FileManager\"\n",
+    "solution": "def test_write_and_read(tmp_path):\n    fm = FileManager(str(tmp_path))\n    fm.write(\"test.txt\", \"hello world\")\n    assert fm.read(\"test.txt\") == \"hello world\"\n\ndef test_exists(tmp_path):\n    fm = FileManager(str(tmp_path))\n    assert fm.exists(\"test.txt\") is False\n    fm.write(\"test.txt\", \"content\")\n    assert fm.exists(\"test.txt\") is True\n\ndef test_overwrite(tmp_path):\n    fm = FileManager(str(tmp_path))\n    fm.write(\"test.txt\", \"first\")\n    fm.write(\"test.txt\", \"second\")\n    assert fm.read(\"test.txt\") == \"second\"\n",
+    "hints": [
+      "Use tmp_path as a fixture parameter",
+      "Test write, read, and exists"
+    ]
+  },
+  {
+    "id": "test_054",
+    "task_type": "testing",
+    "difficulty": "hard",
+    "description": "Write tests for the `StreamProcessor` that processes event streams:\n\n```python\nclass StreamProcessor:\n    def __init__(self):\n        self._handlers = {}\n        self._buffer = []\n    def on(self, event_type, handler):\n        self._handlers.setdefault(event_type, []).append(handler)\n    def push(self, event):\n        self._buffer.append(event)\n    def process(self):\n        results = []\n        for event in self._buffer:\n            handlers = self._handlers.get(event[\"type\"], [])\n            for handler in handlers:\n                results.append(handler(event))\n        self._buffer.clear()\n        return results\n    def buffer_size(self):\n        return len(self._buffer)\n```\n\nTest event routing, handler invocation, buffer management, and mixed event types.",
+    "starter_code": "",
+    "test_code": "import ast\n\ndef check(solution):\n    tree = ast.parse(solution)\n    func_defs = [n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef) and n.name.startswith('test_')]\n    assert len(func_defs) >= 3, f\"Expected at least 3 test functions, got {len(func_defs)}\"\n    assert 'StreamProcessor(' in solution, \"Solution must instantiate StreamProcessor\"\n",
+    "solution": "from unittest.mock import MagicMock\n\ndef test_event_routing():\n    sp = StreamProcessor()\n    handler = MagicMock(return_value=\"processed\")\n    sp.on(\"click\", handler)\n    sp.push({\"type\": \"click\", \"x\": 10})\n    results = sp.process()\n    assert results == [\"processed\"]\n    handler.assert_called_once_with({\"type\": \"click\", \"x\": 10})\n\ndef test_no_handler():\n    sp = StreamProcessor()\n    sp.push({\"type\": \"unknown\"})\n    results = sp.process()\n    assert results == []\n\ndef test_buffer_management():\n    sp = StreamProcessor()\n    sp.push({\"type\": \"a\"})\n    sp.push({\"type\": \"b\"})\n    assert sp.buffer_size() == 2\n    sp.process()\n    assert sp.buffer_size() == 0\n\ndef test_multiple_handlers():\n    sp = StreamProcessor()\n    h1 = MagicMock(return_value=1)\n    h2 = MagicMock(return_value=2)\n    sp.on(\"data\", h1)\n    sp.on(\"data\", h2)\n    sp.push({\"type\": \"data\"})\n    results = sp.process()\n    assert results == [1, 2]\n",
+    "hints": [
+      "Test that unhandled events are silently skipped",
+      "Verify buffer clears after processing"
+    ]
+  },
+  {
+    "id": "test_059",
+    "task_type": "testing",
+    "difficulty": "hard",
+    "description": "Write tests for the `Cons` linked list:\n\n```python\nclass Cons:\n    def __init__(self, head, tail=None):\n        self.head = head\n        self.tail = tail\n    @staticmethod\n    def from_list(items):\n        if not items:\n            return None\n        return Cons(items[0], Cons.from_list(items[1:]))\n    def to_list(self):\n        result = []\n        current = self\n        while current:\n            result.append(current.head)\n            current = current.tail\n        return result\n    def length(self):\n        return len(self.to_list())\n    def map(self, fn):\n        if self is None:\n            return None\n        return Cons(fn(self.head), self.tail.map(fn) if self.tail else None)\n```\n\nTest construction, from_list, to_list, length, and map operations.",
+    "starter_code": "",
+    "test_code": "import ast\n\ndef check(solution):\n    tree = ast.parse(solution)\n    func_defs = [n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef) and n.name.startswith('test_')]\n    assert len(func_defs) >= 4, f\"Expected at least 4 test functions, got {len(func_defs)}\"\n    assert 'Cons(' in solution, \"Solution must use Cons\"\n",
+    "solution": "def test_cons_single():\n    c = Cons(1)\n    assert c.head == 1\n    assert c.tail is None\n\ndef test_from_list():\n    c = Cons.from_list([1, 2, 3])\n    assert c.to_list() == [1, 2, 3]\n\ndef test_length():\n    c = Cons.from_list([1, 2, 3, 4])\n    assert c.length() == 4\n\ndef test_map():\n    c = Cons.from_list([1, 2, 3])\n    mapped = c.map(lambda x: x * 2)\n    assert mapped.to_list() == [2, 4, 6]\n\ndef test_empty():\n    assert Cons.from_list([]) is None\n",
+    "hints": [
+      "Test the static from_list method",
+      "Test map produces a new list"
+    ]
+  },
+  {
+    "id": "test_010",
+    "task_type": "testing",
+    "difficulty": "easy",
+    "description": "Write tests for this `count_vowels` function:\n\n```python\ndef count_vowels(s):\n    return sum(1 for c in s.lower() if c in 'aeiou')\n```\n\nTest with vowels, no vowels, mixed case, and empty string.",
+    "starter_code": "",
+    "test_code": "import ast\n\ndef check(solution):\n    tree = ast.parse(solution)\n    func_defs = [n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef) and n.name.startswith('test_')]\n    assert len(func_defs) >= 3, f\"Expected at least 3 test functions, got {len(func_defs)}\"\n    assert 'count_vowels(' in solution, \"Solution must call count_vowels()\"\n",
+    "solution": "def test_vowels_all():\n    assert count_vowels(\"aeiou\") == 5\n\ndef test_no_vowels():\n    assert count_vowels(\"bcdfg\") == 0\n\ndef test_mixed_case():\n    assert count_vowels(\"Hello World\") == 3\n\ndef test_empty():\n    assert count_vowels(\"\") == 0\n",
+    "hints": [
+      "Verify case-insensitivity",
+      "Test empty string"
+    ]
+  },
+  {
+    "id": "test_061",
+    "task_type": "testing",
+    "difficulty": "hard",
+    "description": "Write tests for the `PatternMatcher` that matches string patterns:\n\n```python\nimport re\n\nclass PatternMatcher:\n    def __init__(self):\n        self._patterns = []\n    def add_pattern(self, pattern, handler):\n        compiled = re.compile(pattern)\n        self._patterns.append((compiled, handler))\n        return self\n    def match(self, text):\n        for compiled, handler in self._patterns:\n            m = compiled.match(text)\n            if m:\n                return handler(m)\n        return None\n```\n\nTest pattern matching, handler invocation, no-match case, and multiple patterns.",
+    "starter_code": "",
+    "test_code": "import ast\n\ndef check(solution):\n    tree = ast.parse(solution)\n    func_defs = [n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef) and n.name.startswith('test_')]\n    assert len(func_defs) >= 3, f\"Expected at least 3 test functions, got {len(func_defs)}\"\n    assert 'PatternMatcher(' in solution, \"Solution must instantiate PatternMatcher\"\n    assert 'add_pattern' in solution, \"Solution must call add_pattern()\"\n",
+    "solution": "def test_basic_match():\n    pm = PatternMatcher()\n    pm.add_pattern(r\"hello (\\w+)\", lambda m: f\"greet {m.group(1)}\")\n    assert pm.match(\"hello world\") == \"greet world\"\n\ndef test_no_match():\n    pm = PatternMatcher()\n    pm.add_pattern(r\"^\\d+$\", lambda m: \"number\")\n    assert pm.match(\"abc\") is None\n\ndef test_first_match_wins():\n    pm = PatternMatcher()\n    pm.add_pattern(r\"\\w+\", lambda m: \"first\")\n    pm.add_pattern(r\"\\w+\", lambda m: \"second\")\n    assert pm.match(\"test\") == \"first\"\n",
+    "hints": [
+      "Use regex patterns like r'\\d+' for number matching",
+      "Test that the first matching pattern wins"
+    ]
+  },
+  {
+    "id": "test_032",
+    "task_type": "testing",
+    "difficulty": "medium",
+    "description": "Write tests for the `BinaryTree` class:\n\n```python\nclass TreeNode:\n    def __init__(self, val, left=None, right=None):\n        self.val = val\n        self.left = left\n        self.right = right\n\ndef inorder(node):\n    if node is None:\n        return []\n    return inorder(node.left) + [node.val] + inorder(node.right)\n\ndef tree_height(node):\n    if node is None:\n        return 0\n    return 1 + max(tree_height(node.left), tree_height(node.right))\n```\n\nTest inorder traversal and height calculation for various tree shapes.",
+    "starter_code": "",
+    "test_code": "import ast\n\ndef check(solution):\n    tree = ast.parse(solution)\n    func_defs = [n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef) and n.name.startswith('test_')]\n    assert len(func_defs) >= 3, f\"Expected at least 3 test functions, got {len(func_defs)}\"\n    assert 'TreeNode(' in solution, \"Solution must create TreeNode instances\"\n",
+    "solution": "def test_inorder_empty():\n    assert inorder(None) == []\n\ndef test_inorder_single():\n    node = TreeNode(1)\n    assert inorder(node) == [1]\n\ndef test_inorder_complex():\n    #     2\n    #    /     #   1   3\n    root = TreeNode(2, TreeNode(1), TreeNode(3))\n    assert inorder(root) == [1, 2, 3]\n\ndef test_height_empty():\n    assert tree_height(None) == 0\n\ndef test_height_balanced():\n    root = TreeNode(1, TreeNode(2), TreeNode(3))\n    assert tree_height(root) == 2\n\ndef test_height_left_skewed():\n    root = TreeNode(1, TreeNode(2, TreeNode(3)))\n    assert tree_height(root) == 3\n",
+    "hints": [
+      "Build tree structures with nested TreeNode constructors"
+    ]
+  },
+  {
+    "id": "test_006",
+    "task_type": "testing",
+    "difficulty": "easy",
+    "description": "Write tests for the `reverse_string` function:\n\n```python\ndef reverse_string(s):\n    return s[::-1]\n```\n\nTest empty string, single char, multi-char, and palindrome.",
+    "starter_code": "",
+    "test_code": "import ast\n\ndef check(solution):\n    tree = ast.parse(solution)\n    func_defs = [n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef) and n.name.startswith('test_')]\n    assert len(func_defs) >= 3, f\"Expected at least 3 test functions, got {len(func_defs)}\"\n    assert 'reverse_string(' in solution, \"Solution must call reverse_string()\"\n",
+    "solution": "def test_reverse_empty():\n    assert reverse_string(\"\") == \"\"\n\ndef test_reverse_single():\n    assert reverse_string(\"a\") == \"a\"\n\ndef test_reverse_multi():\n    assert reverse_string(\"abc\") == \"cba\"\n\ndef test_reverse_palindrome():\n    assert reverse_string(\"aba\") == \"aba\"\n",
+    "hints": [
+      "Include empty and single character cases"
+    ]
+  },
+  {
+    "id": "typing_027",
+    "task_type": "typing",
+    "difficulty": "medium",
+    "description": "Annotate this function that takes a callback with two int arguments and returns its result.",
+    "starter_code": "def apply_two(func, a, b):\n    return func(a, b)",
+    "test_code": "import inspect\ndef check():\n    mod = {}\n    exec(solution, mod)\n    fn = mod['apply_two']\n    sig = inspect.signature(fn)\n    assert sig.parameters['func'].annotation is not inspect.Parameter.empty, 'func has no annotation'\n    assert sig.parameters['a'].annotation is not inspect.Parameter.empty, 'a has no annotation'\n    assert sig.parameters['b'].annotation is not inspect.Parameter.empty, 'b has no annotation'\n    assert sig.return_annotation is not inspect.Parameter.empty, 'Missing return type'\n    return True",
+    "solution": "from typing import Callable\ndef apply_two(func: Callable[[int, int], int], a: int, b: int) -> int:\n    return func(a, b)",
+    "hints": [
+      "Use Callable[[int, int], int] for func."
+    ]
+  },
+  {
+    "id": "typing_005",
+    "task_type": "typing",
+    "difficulty": "easy",
+    "description": "Annotate this function that returns the length of a list.",
+    "starter_code": "def list_length(items):\n    return len(items)",
+    "test_code": "import inspect\ndef check():\n    mod = {}\n    exec(solution, mod)\n    fn = mod['list_length']\n    sig = inspect.signature(fn)\n    assert sig.parameters['items'].annotation is not inspect.Parameter.empty, 'items has no annotation'\n    assert sig.return_annotation is not inspect.Parameter.empty, 'Missing return type'\n    return True",
+    "solution": "from typing import List\ndef list_length(items: List) -> int:\n    return len(items)",
+    "hints": [
+      "Use List for the items parameter and int for return."
+    ]
+  },
+  {
+    "id": "typing_014",
+    "task_type": "typing",
+    "difficulty": "medium",
+    "description": "Annotate this function that accepts an optional string and returns a greeting.",
+    "starter_code": "def get_greeting(name=None):\n    if name is None:\n        name = 'World'\n    return f'Hello, {name}!'",
+    "test_code": "import inspect\ndef check():\n    mod = {}\n    exec(solution, mod)\n    fn = mod['get_greeting']\n    sig = inspect.signature(fn)\n    assert sig.parameters['name'].annotation is not inspect.Parameter.empty, 'name has no annotation'\n    assert sig.return_annotation is not inspect.Parameter.empty, 'Missing return type'\n    return True",
+    "solution": "from typing import Optional\ndef get_greeting(name: Optional[str] = None) -> str:\n    if name is None:\n        name = 'World'\n    return f'Hello, {name}!'",
+    "hints": [
+      "Use Optional[str] for the name parameter."
+    ]
+  },
+  {
+    "id": "typing_046",
+    "task_type": "typing",
+    "difficulty": "hard",
+    "description": "Write a Protocol that requires a .name attribute and a .save() method, then write a function that accepts it.",
+    "starter_code": "from typing import Protocol\n\nclass Persistable(Protocol):\n    pass\n\ndef save_entity(entity):\n    name = entity.name\n    entity.save()\n    return name",
+    "test_code": "import inspect\ndef check():\n    mod = {}\n    exec(solution, mod)\n    fn = mod['save_entity']\n    sig = inspect.signature(fn)\n    assert sig.parameters['entity'].annotation is not inspect.Parameter.empty, 'entity has no annotation'\n    assert sig.return_annotation is not inspect.Parameter.empty, 'Missing return type'\n    return True",
+    "solution": "from typing import Protocol\n\nclass Persistable(Protocol):\n    name: str\n    def save(self) -> None: ...\n\ndef save_entity(entity: Persistable) -> str:\n    name = entity.name\n    entity.save()\n    return name",
+    "hints": [
+      "Define name: str and save() -> None in the Protocol."
+    ]
+  },
+  {
+    "id": "typing_010",
+    "task_type": "typing",
+    "difficulty": "easy",
+    "description": "Annotate this function that returns a tuple of the first and last elements of a list.",
+    "starter_code": "def first_last(items):\n    return (items[0], items[-1])",
+    "test_code": "import inspect\ndef check():\n    mod = {}\n    exec(solution, mod)\n    fn = mod['first_last']\n    sig = inspect.signature(fn)\n    assert sig.parameters['items'].annotation is not inspect.Parameter.empty, 'items has no annotation'\n    assert sig.return_annotation is not inspect.Parameter.empty, 'Missing return type'\n    return True",
+    "solution": "from typing import List, Tuple\ndef first_last(items: List[int]) -> Tuple[int, int]:\n    return (items[0], items[-1])",
+    "hints": [
+      "Use List[int] for input, Tuple[int, int] for return."
+    ]
+  },
+  {
+    "id": "typing_045",
+    "task_type": "typing",
+    "difficulty": "hard",
+    "description": "Write a generic Stack class with push, pop, and peek methods using TypeVar.",
+    "starter_code": "from typing import TypeVar, Generic\nT = TypeVar('T')\n\nclass Stack:\n    def __init__(self):\n        self._items = []\n    def push(self, item):\n        self._items.append(item)\n    def pop(self):\n        return self._items.pop()\n    def peek(self):\n        return self._items[-1]\n    def is_empty(self):\n        return len(self._items) == 0",
+    "test_code": "import inspect\ndef check():\n    mod = {}\n    exec(solution, mod)\n    cls = mod['Stack']\n    assert 'Generic' in solution\n    return True",
+    "solution": "from typing import TypeVar, Generic, List\nT = TypeVar('T')\n\nclass Stack(Generic[T]):\n    def __init__(self) -> None:\n        self._items: List[T] = []\n    def push(self, item: T) -> None:\n        self._items.append(item)\n    def pop(self) -> T:\n        return self._items.pop()\n    def peek(self) -> T:\n        return self._items[-1]\n    def is_empty(self) -> bool:\n        return len(self._items) == 0",
+    "hints": [
+      "Inherit from Generic[T] and annotate all methods."
+    ]
+  }
+]
